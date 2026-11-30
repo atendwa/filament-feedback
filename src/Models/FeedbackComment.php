@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Atendwa\Feedback\Models;
 
+use Atendwa\Feedback\Concerns\IsPrunable;
 use Atendwa\Feedback\Support\Users;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,6 +22,8 @@ use InvalidArgumentException;
  */
 class FeedbackComment extends Model
 {
+    use IsPrunable;
+
     protected $guarded = ['id'];
 
     /**
