@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Atendwa\Feedback\Models;
 
+use Atendwa\Feedback\Concerns\IsPrunable;
 use Atendwa\Feedback\Database\Factories\FeedbackFactory;
 use Atendwa\Feedback\Enums\Status;
 use Atendwa\Feedback\Policies\FeedbackPolicy;
@@ -44,6 +45,8 @@ class Feedback extends Model
 {
     /** @use HasFactory<FeedbackFactory> */
     use HasFactory;
+
+    use IsPrunable;
 
     use SoftDeletes;
 
