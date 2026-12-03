@@ -47,7 +47,6 @@ class Feedback extends Model
     use HasFactory;
 
     use IsPrunable;
-
     use SoftDeletes;
 
     protected $table = 'feedback_entries';
