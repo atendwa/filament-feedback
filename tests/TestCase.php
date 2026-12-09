@@ -19,7 +19,9 @@ use Filament\Support\SupportServiceProvider;
 use Filament\Tables\TablesServiceProvider;
 use Filament\Widgets\WidgetsServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\PendingCommand;
 use Livewire\LivewireServiceProvider;
+use LogicException;
 use Orchestra\Testbench\TestCase as Orchestra;
 use Override;
 use RyanChandler\BladeCaptureDirective\BladeCaptureDirectiveServiceProvider;
@@ -28,6 +30,18 @@ use Spatie\Permission\PermissionServiceProvider;
 abstract class TestCase extends Orchestra
 {
     use RefreshDatabase;
+
+    /**
+     * @param  array<array-key, mixed>  $parameters
+     *
+     * @throws LogicException
+     */
+    public function artisan($command, $parameters = []): PendingCommand
+    {
+        $pending = parent::artisan($command, $parameters);
+
+        return $pending instanceof PendingCommand ? $pending : throw new LogicException('Expected a pending command.');
+    }
 
     #[Override]
     protected function getPackageProviders($app): array

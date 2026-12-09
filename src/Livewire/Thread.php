@@ -14,6 +14,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use RuntimeException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 #[Layout(name: 'feedback::layouts.public')]
 #[Title(content: 'Your feedback')]
@@ -23,6 +24,9 @@ class Thread extends Component
 
     public string $body = '';
 
+    /**
+     * @throws HttpException
+     */
     public function mount(Feedback $feedback): void
     {
         abort_if(! $feedback->wants_replies, 404);

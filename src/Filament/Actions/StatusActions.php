@@ -35,7 +35,11 @@ final class StatusActions
 
                     throw_if(! $staff instanceof Model, LogicException::class);
 
-                    app(ChangeStatus::class)->resolve($feedback(), Arr::string($data, 'comment'), $staff);
+                    app(ChangeStatus::class)->resolve(
+                        $feedback(),
+                        Arr::string($data, 'comment'),
+                        $staff,
+                    );
                     $feedback()->unsetRelation('comments');
                     Toast::success('Marked as resolved.');
                 } catch (Throwable $throwable) {

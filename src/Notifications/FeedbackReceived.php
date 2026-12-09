@@ -9,6 +9,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use RuntimeException;
 
 class FeedbackReceived extends Notification implements ShouldQueue
 {
@@ -28,6 +29,9 @@ class FeedbackReceived extends Notification implements ShouldQueue
         ];
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)

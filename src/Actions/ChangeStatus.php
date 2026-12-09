@@ -18,7 +18,13 @@ final class ChangeStatus
     public function resolve(Feedback $feedback, string $comment, Model $staff): void
     {
         DB::transaction(function () use ($feedback, $comment, $staff): void {
-            app(AddComment::class)->handle($feedback, $comment, $staff, internal: ! $feedback->wants_replies, resolving: true);
+            app(AddComment::class)->handle(
+                $feedback,
+                $comment,
+                $staff,
+                internal: ! $feedback->wants_replies,
+                resolving: true,
+            );
 
             $feedback->update(['status' => Status::Resolved, 'closed_at' => now()]);
             $feedback->touchActivity();

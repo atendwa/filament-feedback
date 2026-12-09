@@ -33,21 +33,30 @@ beforeEach(function (): void {
 function staffMember(string ...$permissions): User
 {
     $user = User::factory()->create();
-    collect($permissions)->each(fn (string $name) => $user->givePermissionTo(Permission::findOrCreate($name)));
+    collect($permissions)->each(
+        fn (string $name) => $user->givePermissionTo(Permission::findOrCreate($name))
+    );
 
     return $user;
 }
 
 it('shows staff the nickname of an anonymous submission and the name of a named one', function (): void {
-    $named = Feedback::factory()->for(User::factory()->create(['name' => 'Wanjiru Kamau']))->create(['title' => 'Named']);
-    $hidden = Feedback::factory()->anonymous()->for(User::factory()->create(['name' => 'Otieno Odhiambo']))->create(['title' => 'Hidden']);
+    $named = Feedback::factory()
+        ->for(User::factory()->create(['name' => 'Wanjiru Kamau']))
+        ->create(['title' => 'Named']);
+    $hidden = Feedback::factory()
+        ->anonymous()
+        ->for(User::factory()->create(['name' => 'Otieno Odhiambo']))
+        ->create(['title' => 'Hidden']);
 
     $this->actingAs(staffMember('ViewAny:Feedback', 'View:Feedback'));
 
     livewire(ListFeedback::class)->assertCanSeeTableRecords([$named, $hidden])
         ->assertSee('Wanjiru Kamau')->assertSee($hidden->alias)->assertDontSee('Otieno Odhiambo');
 
-    livewire(ViewFeedback::class, ['record' => $hidden->getRouteKey()])->assertSee($hidden->alias)->assertDontSee('Otieno Odhiambo');
+    livewire(ViewFeedback::class, ['record' => $hidden->getRouteKey()])
+        ->assertSee($hidden->alias)
+        ->assertDontSee('Otieno Odhiambo');
 });
 
 it('keeps the inbox to people with the permission', function (): void {
@@ -74,9 +83,15 @@ it('lets staff reply, add internal notes and resolve with a comment', function (
     expect($feedback->status)->toBe(Status::Resolved)->and($feedback->closed_at)->not->toBeNull()
         ->and($feedback->comments()->count())->toBe(3);
 
-    Notification::assertSentOnDemand(FeedbackReplied::class, fn ($n, $c, $notifiable): bool => $notifiable->routes['mail'] === 'guest@example.com');
+    Notification::assertSentOnDemand(
+        FeedbackReplied::class,
+        fn ($n, $c, $notifiable): bool => $notifiable->routes['mail'] === 'guest@example.com',
+    );
 
-    $this->get($feedback->threadUrl())->assertOk()->assertSee('We are looking into it.')->assertDontSee('Check the till logs.');
+    $this->get($feedback->threadUrl())
+        ->assertOk()
+        ->assertSee('We are looking into it.')
+        ->assertDontSee('Check the till logs.');
 });
 
 it('refuses public replies when the submitter opted out but still takes notes', function (): void {
@@ -94,14 +109,24 @@ it("lists only a person's own named feedback and lets them reply in the system",
     usePanel(panelWith(MyFeedbackResource::class));
     $me = staffMember();
     $mine = Feedback::factory()->for($me)->repliable()->create(['title' => 'Mine']);
-    $anonymous = Feedback::factory()->for($me)->anonymous()->create(['title' => 'Anonymous']);
-    $theirs = Feedback::factory()->for(User::factory()->create())->create(['title' => 'Theirs']);
+    $anonymous = Feedback::factory()
+        ->for($me)
+        ->anonymous()
+        ->create(['title' => 'Anonymous']);
+    $theirs = Feedback::factory()
+        ->for(User::factory()->create())
+        ->create(['title' => 'Theirs']);
 
     $this->actingAs($me);
 
-    livewire(ListMyFeedback::class)->assertCanSeeTableRecords([$mine])->assertCanNotSeeTableRecords([$anonymous, $theirs]);
+    livewire(ListMyFeedback::class)
+        ->assertCanSeeTableRecords([$mine])
+        ->assertCanNotSeeTableRecords([$anonymous, $theirs]);
 
-    expect(MyFeedbackResource::canView($anonymous))->toBeFalse()->and(MyFeedbackResource::canView($theirs))->toBeFalse();
+    expect(MyFeedbackResource::canView($anonymous))
+        ->toBeFalse()
+        ->and(MyFeedbackResource::canView($theirs))
+        ->toBeFalse();
 
     livewire(ViewMyFeedback::class, ['record' => $mine->getRouteKey()])
         ->callAction('reply', ['body' => 'Thanks, one more thing.'])->assertHasNoActionErrors();
@@ -124,11 +149,17 @@ it('gives signed-in people the feedback action with the anonymity choice', funct
 });
 
 it('registers the inbox and "My feedback" in a panel each', function (): void {
-    expect(panelWith(FeedbackResource::class))->toBeString()->and(panelWith(MyFeedbackResource::class))->toBeString();
+    expect(panelWith(FeedbackResource::class))
+        ->toBeString()
+        ->and(panelWith(MyFeedbackResource::class))
+        ->toBeString();
 });
 
 it('places the inbox where the config says and "My feedback" at the top level', function (): void {
-    config(['feedback.navigation.cluster' => FeedbackStubCluster::class, 'feedback.navigation.group' => 'Support']);
+    config([
+        'feedback.navigation.cluster' => FeedbackStubCluster::class,
+        'feedback.navigation.group' => 'Support',
+    ]);
 
     expect(FeedbackResource::getCluster())->toBe(FeedbackStubCluster::class)
         ->and(FeedbackResource::getNavigationGroup())->toBe('Support')
@@ -138,9 +169,14 @@ it('places the inbox where the config says and "My feedback" at the top level', 
 
     expect(FeedbackResource::getCluster())->toBeNull();
 
-    FeedbackPlugin::make()->cluster(FeedbackStubCluster::class)->navigationGroup('Help');
+    FeedbackPlugin::make()
+        ->cluster(FeedbackStubCluster::class)
+        ->navigationGroup('Help');
 
-    expect(FeedbackResource::getCluster())->toBe(FeedbackStubCluster::class)->and(FeedbackResource::getNavigationGroup())->toBe('Help');
+    expect(FeedbackResource::getCluster())
+        ->toBe(FeedbackStubCluster::class)
+        ->and(FeedbackResource::getNavigationGroup())
+        ->toBe('Help');
 });
 
 it('will not resolve without a comment, and sends the comment to the submitter as the last reply', function (): void {
@@ -158,7 +194,10 @@ it('will not resolve without a comment, and sends the comment to the submitter a
     expect($feedback->refresh()->status)->toBe(Status::Resolved)
         ->and($feedback->comments()->latest('id')->first())->body->toBe('All sorted, thank you.')->is_internal->toBeFalse();
 
-    Notification::assertSentOnDemand(FeedbackReplied::class, fn (FeedbackReplied $notification): bool => $notification->resolved);
+    Notification::assertSentOnDemand(
+        FeedbackReplied::class,
+        fn (FeedbackReplied $notification): bool => $notification->resolved,
+    );
 });
 
 it('keeps the resolution comment internal when the submitter opted out of replies', function (): void {
@@ -175,7 +214,10 @@ it('keeps the resolution comment internal when the submitter opted out of replie
 });
 
 it('reopens a resolved conversation and offers only open and resolved', function (): void {
-    $feedback = Feedback::factory()->create(['status' => Status::Resolved, 'closed_at' => now()]);
+    $feedback = Feedback::factory()->create([
+        'status' => Status::Resolved,
+        'closed_at' => now(),
+    ]);
     $this->actingAs(staffMember('ViewAny:Feedback', 'View:Feedback', 'Respond:Feedback'));
 
     livewire(ViewFeedback::class, ['record' => $feedback->getRouteKey()])
@@ -187,18 +229,29 @@ it('reopens a resolved conversation and offers only open and resolved', function
 
 it('emails the team about new feedback and new replies only when an address is configured', function (): void {
     config(['feedback.notify_email' => 'team@example.com, not-an-address']);
-    $feedback = app(SubmitFeedback::class)->handle(['title' => 'Cold food', 'message' => 'The food was cold.', 'wants_replies' => true, 'contact_email' => 'guest@example.com']);
+    $feedback = app(SubmitFeedback::class)->handle([
+        'title' => 'Cold food',
+        'message' => 'The food was cold.',
+        'wants_replies' => true,
+        'contact_email' => 'guest@example.com',
+    ]);
     app(AddComment::class)->handle($feedback, 'Any update?');
 
     Notification::assertSentOnDemandTimes(TeamAlert::class, 2);
-    Notification::assertSentOnDemand(TeamAlert::class, fn ($n, $channels, $notifiable): bool => $notifiable->routes['mail'] === ['team@example.com']);
+    Notification::assertSentOnDemand(
+        TeamAlert::class,
+        fn ($n, $channels, $notifiable): bool => $notifiable->routes['mail'] === ['team@example.com'],
+    );
 
     Notification::assertSentOnDemand(TeamAlert::class, fn (TeamAlert $alert): bool => $alert->toMail(new AnonymousNotifiable)->actionUrl === FeedbackResource::getUrl('view', ['record' => $feedback], tenant: Tenant::resolve())
         && str_contains($alert->toMail(new AnonymousNotifiable)->actionUrl, (string) $feedback->getRouteKey()));
 
     Notification::fake();
     config(['feedback.notify_email' => null]);
-    app(SubmitFeedback::class)->handle(['title' => 'Again', 'message' => 'Another message here.']);
+    app(SubmitFeedback::class)->handle([
+        'title' => 'Again',
+        'message' => 'Another message here.',
+    ]);
 
     Notification::assertNotSentTo(new AnonymousNotifiable, TeamAlert::class);
     Notification::assertSentOnDemandTimes(TeamAlert::class, 0);

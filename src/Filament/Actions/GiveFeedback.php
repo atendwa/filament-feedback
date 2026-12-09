@@ -17,10 +17,15 @@ use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Utilities\Get;
+use InvalidArgumentException;
+use RuntimeException;
 use Throwable;
 
 final class GiveFeedback extends Action
 {
+    /**
+     * @throws InvalidArgumentException
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -43,6 +48,8 @@ final class GiveFeedback extends Action
 
     /**
      * @return array<int, Component|Select|TextInput|Textarea|Radio|Toggle>
+     *
+     * @throws InvalidArgumentException
      */
     private function fields(): array
     {
@@ -107,6 +114,9 @@ final class GiveFeedback extends Action
         }
     }
 
+    /**
+     * @throws RuntimeException
+     */
     private function thanks(Feedback $feedback): Notification
     {
         $notification = Notification::make()

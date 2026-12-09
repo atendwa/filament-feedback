@@ -18,7 +18,10 @@ it('shows the application name and no artwork on the public page by default', fu
 
 it('shows the logo and artwork the application configures on the public page', function (): void {
     Blade::anonymousComponentPath(__DIR__ . '/../views', 'demo');
-    config(['feedback.public.logo' => 'images/logo.png', 'feedback.public.decoration' => 'demo::art']);
+    config([
+        'feedback.public.logo' => 'images/logo.png',
+        'feedback.public.decoration' => 'demo::art',
+    ]);
 
     $this->get(route('feedback.create'))->assertOk()
         ->assertSee('images/logo.png')

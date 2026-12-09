@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 class FeedbackReplied extends Notification implements ShouldQueue
 {
@@ -30,6 +31,9 @@ class FeedbackReplied extends Notification implements ShouldQueue
         return $notifiable instanceof Model ? ['mail', 'database'] : ['mail'];
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)

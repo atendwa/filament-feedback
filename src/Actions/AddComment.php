@@ -38,7 +38,13 @@ final class AddComment
         $this->reopenIfFinished($feedback, $fromSubmitter);
         $feedback->touchActivity();
 
-        (new AnnounceComment)->handle($feedback, $comment, $fromSubmitter, $internal, $resolving);
+        (new AnnounceComment)->handle(
+            $feedback,
+            $comment,
+            $fromSubmitter,
+            $internal,
+            $resolving,
+        );
 
         return $comment;
     }

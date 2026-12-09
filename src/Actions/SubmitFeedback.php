@@ -37,6 +37,8 @@ final class SubmitFeedback
 
     /**
      * @param  array<array-key, mixed>  $data
+     *
+     * @throws InvalidArgumentException
      */
     private function record(array $data, ?Model $user): Feedback
     {
@@ -64,7 +66,10 @@ final class SubmitFeedback
             Notification::route('mail', $feedback->contact_email)->notify(new FeedbackReceived($feedback));
         }
 
-        Notification::send(Responders::all(), new StaffAlert($feedback, 'New feedback: ' . $feedback->title));
+        Notification::send(
+            Responders::all(),
+            new StaffAlert($feedback, 'New feedback: ' . $feedback->title),
+        );
         TeamInbox::notify(new TeamAlert($feedback, 'New feedback ' . $feedback->reference() . ': ' . $feedback->title));
     }
 }

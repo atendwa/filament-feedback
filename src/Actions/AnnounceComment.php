@@ -24,7 +24,10 @@ final class AnnounceComment
     public function handle(Feedback $feedback, FeedbackComment $comment, bool $fromSubmitter, bool $internal, bool $resolving): void
     {
         if ($fromSubmitter) {
-            Notification::send(Responders::all(), new StaffAlert($feedback, 'New reply on ' . $feedback->reference()));
+            Notification::send(
+                Responders::all(),
+                new StaffAlert($feedback, 'New reply on ' . $feedback->reference()),
+            );
             TeamInbox::notify(new TeamAlert($feedback, 'New reply on ' . $feedback->reference()));
         } elseif (! $internal) {
             $this->tellSubmitter($feedback, $comment, $resolving);
