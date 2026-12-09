@@ -9,6 +9,7 @@ use Atendwa\Feedback\Policies\FeedbackPolicy;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use RuntimeException;
 
 class FeedbackServiceProvider extends ServiceProvider
 {
@@ -17,6 +18,9 @@ class FeedbackServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__ . '/../config/feedback.php', 'feedback');
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function boot(): void
     {
         $this->loadViewsFrom(__DIR__ . '/../resources/views', 'feedback');

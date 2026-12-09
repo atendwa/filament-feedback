@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Atendwa\Feedback\Tests\Fixtures;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use OverflowException;
 
 /**
  * @extends Factory<User>
@@ -15,6 +16,8 @@ final class UserFactory extends Factory
 
     /**
      * @return array<string, mixed>
+     *
+     * @throws OverflowException
      */
     public function definition(): array
     {

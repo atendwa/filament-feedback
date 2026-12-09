@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use RuntimeException;
 
 /**
  * @property int $id
@@ -78,6 +79,8 @@ class Feedback extends Model
 
     /**
      * @return array<string, string>
+     *
+     * @throws InvalidArgumentException
      */
     public static function categories(): array
     {
@@ -105,6 +108,9 @@ class Feedback extends Model
         return Users::name($this->user) ?? $this->name ?: 'Guest';
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function threadUrl(): string
     {
         return URL::signedRoute('feedback.thread', ['feedback' => $this->uuid]);

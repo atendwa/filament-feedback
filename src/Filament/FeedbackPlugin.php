@@ -77,7 +77,10 @@ final class FeedbackPlugin implements Plugin
     public function register(Panel $panel): void
     {
         if ($this->loginLink) {
-            $panel->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn (): View => view('feedback::partials.login-link'));
+            $panel->renderHook(
+                PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
+                fn (): View => view('feedback::partials.login-link'),
+            );
         }
 
         $panel->resources(array_filter([$this->inbox ? FeedbackResource::class : null, $this->mine ? MyFeedbackResource::class : null]));

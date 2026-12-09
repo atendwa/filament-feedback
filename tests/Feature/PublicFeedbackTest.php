@@ -25,11 +25,19 @@ function responder(): User
 
 function submission(array $extra = []): array
 {
-    return ['title' => 'Slow queue', 'message' => 'The lunch queue is far too slow.', 'category' => 'General Feedback', ...$extra];
+    return [
+        'title' => 'Slow queue',
+        'message' => 'The lunch queue is far too slow.',
+        'category' => 'General Feedback',
+        ...$extra,
+    ];
 }
 
 it('serves the public form to anyone', function (): void {
-    $this->get('/' . config()->string('feedback.path'))->assertOk()->assertSee('Tell us what you think')->assertSee('Stay anonymous');
+    $this->get('/' . config()->string('feedback.path'))
+        ->assertOk()
+        ->assertSee('Tell us what you think')
+        ->assertSee('Stay anonymous');
 });
 
 it('lets a guest send anonymous feedback and get a private link by email', function (): void {
@@ -48,7 +56,10 @@ it('lets a guest send anonymous feedback and get a private link by email', funct
         ->and($feedback->submitterName())->toBe($feedback->alias)
         ->and($feedback->contact_email)->toBe('guest@example.com');
 
-    Notification::assertSentOnDemand(FeedbackReceived::class, fn ($notification, array $channels, $notifiable): bool => $notifiable->routes['mail'] === 'guest@example.com');
+    Notification::assertSentOnDemand(
+        FeedbackReceived::class,
+        fn ($notification, array $channels, $notifiable): bool => $notifiable->routes['mail'] === 'guest@example.com',
+    );
     Notification::assertSentTo($staff, StaffAlert::class);
 
     expect(DB::table('feedback_entries')->value('contact_email'))->not->toBe('guest@example.com');
@@ -63,7 +74,10 @@ it('opens the conversation only through its signed link and lets the guest reply
     $this->get($feedback->threadUrl() . 'tampered')->assertForbidden();
     $this->get($feedback->threadUrl())->assertOk()->assertSee('Slow queue');
 
-    livewire(Thread::class, ['feedback' => $feedback])->set('body', 'Any update on this?')->call('reply')->assertHasNoErrors();
+    livewire(Thread::class, ['feedback' => $feedback])
+        ->set('body', 'Any update on this?')
+        ->call('reply')
+        ->assertHasNoErrors();
 
     expect($feedback->comments()->where('is_from_submitter', operator: true)->count())->toBe(1);
     Notification::assertSentTo($staff, StaffAlert::class);
@@ -84,7 +98,9 @@ it('creates no link and opens nothing when the guest wants no replies', function
 });
 
 it('validates the form, ignores bots and limits how much one address can send', function (): void {
-    livewire(SubmitForm::class)->call('submit')->assertHasErrors(['title', 'message']);
+    livewire(SubmitForm::class)
+        ->call('submit')
+        ->assertHasErrors(['title', 'message']);
 
     livewire(SubmitForm::class)
         ->set('title', 'Buy now')->set('message', 'Cheap pills are on sale today.')->set('website', 'http://spam')
@@ -106,8 +122,15 @@ it('shows a signed-in person feedback under their name unless they stay anonymou
     Notification::fake();
     $this->actingAs($user = User::factory()->create(['name' => 'Wanjiru Kamau']));
 
-    livewire(SubmitForm::class)->set('title', 'Named')->set('message', 'This one carries my name.')->call('submit');
-    livewire(SubmitForm::class)->set('title', 'Hidden')->set('message', 'This one does not show me.')->set('is_anonymous', '1')->call('submit');
+    livewire(SubmitForm::class)
+        ->set('title', 'Named')
+        ->set('message', 'This one carries my name.')
+        ->call('submit');
+    livewire(SubmitForm::class)
+        ->set('title', 'Hidden')
+        ->set('message', 'This one does not show me.')
+        ->set('is_anonymous', '1')
+        ->call('submit');
 
     $named = Feedback::query()->where('title', 'Named')->firstOrFail();
     $hidden = Feedback::query()->where('title', 'Hidden')->firstOrFail();

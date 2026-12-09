@@ -1,11 +1,14 @@
 includes:
+    - phpstan-baseline.neon
     - vendor/larastan/larastan/extension.neon
 
 parameters:
     level: max
+    reportUnmatchedIgnoredErrors: false
     paths:
         - src
         - database
+        - tests
     tmpDir: build/phpstan
     bootstrapFiles:
         - phpstan-bootstrap.php

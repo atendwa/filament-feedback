@@ -58,7 +58,10 @@ class SubmitForm extends Component
         }
 
         if ($this->throttled()) {
-            $this->addError('throttle', 'You have sent a lot of feedback recently. Please try again later.');
+            $this->addError(
+                'throttle',
+                'You have sent a lot of feedback recently. Please try again later.',
+            );
 
             return;
         }
@@ -71,6 +74,9 @@ class SubmitForm extends Component
         $this->reset();
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function render(): View
     {
         return view('feedback::livewire.submit-form', [
@@ -80,6 +86,8 @@ class SubmitForm extends Component
 
     /**
      * @return array<string, array<int, mixed>>
+     *
+     * @throws InvalidArgumentException
      */
     private function validationRules(): array
     {
@@ -94,6 +102,10 @@ class SubmitForm extends Component
         ];
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
+     */
     private function throttled(): bool
     {
         $key = 'feedback:' . request()->ip();
@@ -107,6 +119,9 @@ class SubmitForm extends Component
         return false;
     }
 
+    /**
+     * @throws RuntimeException
+     */
     private function showReceipt(Feedback $feedback): void
     {
         $this->reference = $feedback->reference();
