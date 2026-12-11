@@ -103,7 +103,7 @@ final class GiveFeedback extends Action
     private function sendFeedback(array $data): void
     {
         try {
-            $feedback = app(SubmitFeedback::class)->handle(
+            $feedback = app(SubmitFeedback::class)->execute(
                 [...$data, 'is_anonymous' => (bool) ($data['is_anonymous'] ?? false)],
                 auth()->user(),
             );

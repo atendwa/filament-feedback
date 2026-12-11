@@ -21,7 +21,7 @@ final class AnnounceComment
      * @throws InvalidArgumentException
      * @throws RuntimeException
      */
-    public function handle(Feedback $feedback, FeedbackComment $comment, bool $fromSubmitter, bool $internal, bool $resolving): void
+    public function execute(Feedback $feedback, FeedbackComment $comment, bool $fromSubmitter, bool $internal, bool $resolving): void
     {
         if ($fromSubmitter) {
             Notification::send(

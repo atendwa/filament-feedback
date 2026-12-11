@@ -17,7 +17,7 @@ final class AddComment
      * @throws RuntimeException
      * @throws InvalidArgumentException
      */
-    public function handle(
+    public function execute(
         Feedback $feedback,
         string $body,
         ?Model $staff = null,
@@ -38,7 +38,7 @@ final class AddComment
         $this->reopenIfFinished($feedback, $fromSubmitter);
         $feedback->touchActivity();
 
-        (new AnnounceComment)->handle(
+        (new AnnounceComment)->execute(
             $feedback,
             $comment,
             $fromSubmitter,

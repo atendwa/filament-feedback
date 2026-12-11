@@ -52,7 +52,7 @@ class Thread extends Component
 
         RateLimiter::hit($key, 3600);
 
-        app(AddComment::class)->handle($this->feedback, Arr::string($data, 'body'));
+        app(AddComment::class)->execute($this->feedback, Arr::string($data, 'body'));
 
         $this->reset('body');
         $this->feedback->refresh();

@@ -66,7 +66,7 @@ class SubmitForm extends Component
             return;
         }
 
-        $this->showReceipt(app(SubmitFeedback::class)->handle($data, auth()->user()));
+        $this->showReceipt(app(SubmitFeedback::class)->execute($data, auth()->user()));
     }
 
     public function again(): void
