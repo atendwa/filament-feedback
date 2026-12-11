@@ -1,8 +1,11 @@
 includes:
     - phpstan-baseline.neon
     - vendor/larastan/larastan/extension.neon
+    - vendor/pestphp/pest-plugin-phpstan/extension.neon
 
 parameters:
+    stubFiles:
+        - tests/stubs/livewire.stub
     level: max
     reportUnmatchedIgnoredErrors: false
     paths:

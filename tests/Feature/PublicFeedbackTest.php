@@ -23,6 +23,11 @@ function responder(): User
     return $user;
 }
 
+/**
+ * @param  array<string, mixed>  $extra
+ *
+ * @return array<string, mixed>
+ */
 function submission(array $extra = []): array
 {
     return [
@@ -58,7 +63,7 @@ it('lets a guest send anonymous feedback and get a private link by email', funct
 
     Notification::assertSentOnDemand(
         FeedbackReceived::class,
-        fn ($notification, array $channels, $notifiable): bool => $notifiable->routes['mail'] === 'guest@example.com',
+        fn (mixed $notification, array $channels, AnonymousNotifiable $notifiable): bool => $notifiable->routes['mail'] === 'guest@example.com',
     );
     Notification::assertSentTo($staff, StaffAlert::class);
 

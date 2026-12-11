@@ -6,7 +6,7 @@ use Atendwa\Feedback\Models\Feedback;
 use Illuminate\Database\Eloquent\Prunable;
 
 it('makes every model prunable', function (): void {
-    $models = collect(glob(__DIR__ . '/../../src/Models/*.php'))->map(fn (string $file): string => 'Atendwa\\Feedback\\Models\\' . basename($file, '.php'));
+    $models = collect(glob(__DIR__ . '/../../src/Models/*.php') ?: [])->map(fn (string $file): string => 'Atendwa\\Feedback\\Models\\' . basename($file, '.php'));
 
     expect($models->reject(fn (string $model): bool => in_array(Prunable::class, class_uses_recursive($model), strict: true))->all())->toBe([]);
 });

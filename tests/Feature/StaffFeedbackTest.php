@@ -85,7 +85,7 @@ it('lets staff reply, add internal notes and resolve with a comment', function (
 
     Notification::assertSentOnDemand(
         FeedbackReplied::class,
-        fn ($n, $c, $notifiable): bool => $notifiable->routes['mail'] === 'guest@example.com',
+        fn (mixed $n, array $c, AnonymousNotifiable $notifiable): bool => $notifiable->routes['mail'] === 'guest@example.com',
     );
 
     $this->get($feedback->threadUrl())
@@ -145,14 +145,14 @@ it('gives signed-in people the feedback action with the anonymity choice', funct
     $feedback = Feedback::query()->firstOrFail();
 
     expect($feedback->is_anonymous)->toBeTrue()->and($feedback->user_id)->toBe($user->getKey())
-        ->and(Filament::getPanel(panelWith(MyFeedbackResource::class))->getPlugin('feedback'))->not->toBeNull();
+        ->and(Filament::getPanel(panelWith(MyFeedbackResource::class))?->getPlugin('feedback'))->not->toBeNull();
 });
 
 it('registers the inbox and "My feedback" in a panel each', function (): void {
     expect(panelWith(FeedbackResource::class))
-        ->toBeString()
+        ->not->toBeEmpty()
         ->and(panelWith(MyFeedbackResource::class))
-        ->toBeString();
+        ->not->toBeEmpty();
 });
 
 it('places the inbox where the config says and "My feedback" at the top level', function (): void {
@@ -208,7 +208,7 @@ it('keeps the resolution comment internal when the submitter opted out of replie
         ->callAction('resolve', ['comment' => 'Nothing more to do.'])->assertHasNoActionErrors();
 
     expect($feedback->refresh()->status)->toBe(Status::Resolved)
-        ->and($feedback->comments()->first()->is_internal)->toBeTrue();
+        ->and($feedback->comments()->firstOrFail()->is_internal)->toBeTrue();
 
     Notification::assertNotSentTo(new AnonymousNotifiable, FeedbackReplied::class);
 });
@@ -240,11 +240,14 @@ it('emails the team about new feedback and new replies only when an address is c
     Notification::assertSentOnDemandTimes(TeamAlert::class, 2);
     Notification::assertSentOnDemand(
         TeamAlert::class,
-        fn ($n, $channels, $notifiable): bool => $notifiable->routes['mail'] === ['team@example.com'],
+        fn (mixed $n, array $channels, AnonymousNotifiable $notifiable): bool => $notifiable->routes['mail'] === ['team@example.com'],
     );
 
+    $routeKey = $feedback->getRouteKey();
+    $routeKey = is_scalar($routeKey) ? (string) $routeKey : '';
+
     Notification::assertSentOnDemand(TeamAlert::class, fn (TeamAlert $alert): bool => $alert->toMail(new AnonymousNotifiable)->actionUrl === FeedbackResource::getUrl('view', ['record' => $feedback], tenant: Tenant::resolve())
-        && str_contains($alert->toMail(new AnonymousNotifiable)->actionUrl, (string) $feedback->getRouteKey()));
+        && str_contains($alert->toMail(new AnonymousNotifiable)->actionUrl, $routeKey));
 
     Notification::fake();
     config(['feedback.notify_email' => null]);
