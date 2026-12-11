@@ -26,7 +26,7 @@ final class SubmitFeedback
      * @throws InvalidArgumentException
      * @throws RuntimeException
      */
-    public function handle(array $data, ?Model $user = null): Feedback
+    public function execute(array $data, ?Model $user = null): Feedback
     {
         $feedback = $this->record($data, $user);
 

@@ -30,7 +30,7 @@ class ViewMyFeedback extends ViewRecord
                 ->schema([Textarea::make('body')->label('Your reply')->required()->rows(6)->maxLength(5000)])
                 ->action(function (array $data): void {
                     try {
-                        app(AddComment::class)->handle($this->feedback(), Arr::string($data, 'body'));
+                        app(AddComment::class)->execute($this->feedback(), Arr::string($data, 'body'));
                         $this->feedback()->unsetRelation('comments');
                         Toast::success('Reply sent.');
                     } catch (Throwable $throwable) {

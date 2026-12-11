@@ -229,13 +229,13 @@ it('reopens a resolved conversation and offers only open and resolved', function
 
 it('emails the team about new feedback and new replies only when an address is configured', function (): void {
     config(['feedback.notify_email' => 'team@example.com, not-an-address']);
-    $feedback = app(SubmitFeedback::class)->handle([
+    $feedback = app(SubmitFeedback::class)->execute([
         'title' => 'Cold food',
         'message' => 'The food was cold.',
         'wants_replies' => true,
         'contact_email' => 'guest@example.com',
     ]);
-    app(AddComment::class)->handle($feedback, 'Any update?');
+    app(AddComment::class)->execute($feedback, 'Any update?');
 
     Notification::assertSentOnDemandTimes(TeamAlert::class, 2);
     Notification::assertSentOnDemand(
@@ -251,7 +251,7 @@ it('emails the team about new feedback and new replies only when an address is c
 
     Notification::fake();
     config(['feedback.notify_email' => null]);
-    app(SubmitFeedback::class)->handle([
+    app(SubmitFeedback::class)->execute([
         'title' => 'Again',
         'message' => 'Another message here.',
     ]);

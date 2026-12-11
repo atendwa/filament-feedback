@@ -18,7 +18,7 @@ final class ChangeStatus
     public function resolve(Feedback $feedback, string $comment, Model $staff): void
     {
         DB::transaction(function () use ($feedback, $comment, $staff): void {
-            app(AddComment::class)->handle(
+            app(AddComment::class)->execute(
                 $feedback,
                 $comment,
                 $staff,

@@ -59,7 +59,7 @@ class ViewFeedback extends ViewRecord
             ->schema([Textarea::make('body')->label($internal ? 'Note' : 'Your reply')->required()->rows(6)->maxLength(5000)])
             ->action(function (array $data) use ($internal): void {
                 try {
-                    app(AddComment::class)->handle(
+                    app(AddComment::class)->execute(
                         $this->feedback(),
                         Arr::string($data, 'body'),
                         auth()->user(),
