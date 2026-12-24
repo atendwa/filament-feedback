@@ -68,8 +68,8 @@ final class SubmitFeedback
 
         Notification::send(
             Responders::all(),
-            new StaffAlert($feedback, 'New feedback: ' . $feedback->title),
+            new StaffAlert($feedback, __('feedback::feedback.mail.new_feedback', ['title' => $feedback->title])),
         );
-        TeamInbox::notify(new TeamAlert($feedback, 'New feedback ' . $feedback->reference() . ': ' . $feedback->title));
+        TeamInbox::notify(new TeamAlert($feedback, __('feedback::feedback.mail.new_feedback_team', ['reference' => $feedback->reference(), 'title' => $feedback->title])));
     }
 }

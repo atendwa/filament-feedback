@@ -11,13 +11,11 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\RateLimiter;
 use InvalidArgumentException;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 #[Layout(name: 'feedback::layouts.public')]
-#[Title(content: 'Your feedback')]
 class Thread extends Component
 {
     public Feedback $feedback;
@@ -45,7 +43,7 @@ class Thread extends Component
         $key = 'feedback-reply:' . $this->feedback->uuid;
 
         if (RateLimiter::tooManyAttempts($key, 20)) {
-            $this->addError('body', 'Please wait a little before sending more replies.');
+            $this->addError('body', __('feedback::feedback.thread.throttled'));
 
             return;
         }
@@ -62,6 +60,6 @@ class Thread extends Component
     {
         return view('feedback::livewire.thread', [
             'comments' => $this->feedback->comments()->where('is_internal', operator: false)->with('feedback')->get(),
-        ]);
+        ])->title(__('feedback::feedback.thread.page_title'));
     }
 }

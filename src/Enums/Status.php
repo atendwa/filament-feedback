@@ -15,7 +15,7 @@ enum Status: string implements HasColor, HasIcon, HasLabel
 
     public function getLabel(): string
     {
-        return ucfirst($this->value);
+        return __('feedback::feedback.status.' . $this->value);
     }
 
     public function getColor(): string

@@ -37,10 +37,10 @@ class FeedbackReplied extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject(($this->resolved ? 'Your feedback was resolved (' : 'A reply to your feedback (') . $this->feedback->reference() . ')')
-            ->greeting(($this->resolved ? 'We have resolved "' : 'We have replied to "') . $this->feedback->title . '"')
+            ->subject(__('feedback::feedback.mail.' . $this->kind() . '_subject', ['reference' => $this->feedback->reference()]))
+            ->greeting(__('feedback::feedback.mail.' . $this->kind() . '_greeting', ['title' => $this->feedback->title]))
             ->line(Str::limit($this->comment->body, 300))
-            ->action('Read and reply', $this->feedback->threadUrl());
+            ->action(__('feedback::feedback.mail.read_and_reply'), $this->feedback->threadUrl());
     }
 
     /**
@@ -49,8 +49,13 @@ class FeedbackReplied extends Notification implements ShouldQueue
     public function toDatabase(object $notifiable): array
     {
         return FilamentNotification::make()
-            ->title(($this->resolved ? 'Resolved: your feedback ' : 'Reply to your feedback ') . $this->feedback->reference())
+            ->title(__('feedback::feedback.mail.' . $this->kind() . '_notice', ['reference' => $this->feedback->reference()]))
             ->body(Str::limit($this->comment->body, 120))
             ->getDatabaseMessage();
+    }
+
+    private function kind(): string
+    {
+        return $this->resolved ? 'resolved' : 'replied';
     }
 }

@@ -25,10 +25,10 @@ final class StatusActions
      */
     public static function resolve(Closure $feedback): Action
     {
-        return Action::make('resolve')->label('Resolve')->icon('heroicon-o-check-circle')->color('gray')
+        return Action::make('resolve')->label(__('feedback::feedback.actions.resolve'))->icon('heroicon-o-check-circle')->color('gray')
             ->visible(fn (): bool => Gate::allows('respond', Feedback::class) && $feedback()->status === Status::Open)
-            ->modalDescription(fn (): string => $feedback()->wants_replies ? 'Your comment is sent to the submitter as the last reply.' : 'The submitter opted out of replies, so your comment is kept as an internal note.')
-            ->schema([Textarea::make('comment')->label('Resolution comment')->required()->rows(6)->maxLength(5000)])
+            ->modalDescription(fn (): string => $feedback()->wants_replies ? __('feedback::feedback.actions.resolve_description') : __('feedback::feedback.actions.resolve_internal_description'))
+            ->schema([Textarea::make('comment')->label(__('feedback::feedback.fields.comment'))->required()->rows(6)->maxLength(5000)])
             ->action(function (array $data) use ($feedback): void {
                 try {
                     $staff = Users::current();
@@ -41,7 +41,7 @@ final class StatusActions
                         $staff,
                     );
                     $feedback()->unsetRelation('comments');
-                    Toast::success('Marked as resolved.');
+                    Toast::success(__('feedback::feedback.actions.resolved'));
                 } catch (Throwable $throwable) {
                     Toast::error($throwable);
                 }
@@ -53,11 +53,11 @@ final class StatusActions
      */
     public static function reopen(Closure $feedback): Action
     {
-        return Action::make('reopen')->label('Reopen')->icon('heroicon-o-arrow-path')->color('gray')->requiresConfirmation()
+        return Action::make('reopen')->label(__('feedback::feedback.actions.reopen'))->icon('heroicon-o-arrow-path')->color('gray')->requiresConfirmation()
             ->visible(fn (): bool => Gate::allows('respond', Feedback::class) && $feedback()->status === Status::Resolved)
             ->action(function () use ($feedback): void {
                 app(ChangeStatus::class)->reopen($feedback());
-                Toast::success('Reopened.');
+                Toast::success(__('feedback::feedback.actions.reopened'));
             });
     }
 }

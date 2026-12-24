@@ -1,17 +1,33 @@
+@php
+    $panel = filament()->getDefaultPanel();
+
+    if (blank(config('feedback.public.vite'))) {
+        \Filament\Support\Facades\FilamentColor::register($panel->getColors());
+    }
+@endphp
+
 <!DOCTYPE html>
 <html
     lang="{{ str_replace('_', '-', app()->getLocale()) }}"
-    class="fi font-secondary font-normal leading-6 antialiased"
+    class="fi font-secondary leading-6 font-normal antialiased"
 >
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="robots" content="noindex, nofollow" />
-        <title>{{ $title ?? 'Feedback' }} - {{ config('app.name') }}</title>
+        <title>{{ $title ?? __('feedback::feedback.inbox.feedback') }} - {{ config('app.name') }}</title>
 
         @filamentStyles
         @if (filled(config('feedback.public.vite')))
             @vite(config('feedback.public.vite'))
+        @else
+            {{ $panel->getTheme()->getHtml() }}
+            {{ $panel->getFontHtml() }}
+            <style>
+                :root {
+                    --font-family: '{!! $panel->getFontFamily() !!}';
+                }
+            </style>
         @endif
 
         @if (filled(config('feedback.public.head')))
@@ -41,13 +57,13 @@
                     @else
                         <p class="text-xl font-semibold">{{ config('app.name') }}</p>
                     @endif
-                    <p class="text-xs text-gray-500">{{ $subtitle ?? 'Your feedback helps us improve' }}</p>
+                    <p class="text-xs text-gray-500">{{ $subtitle ?? __('feedback::feedback.form.subtitle') }}</p>
                 </header>
 
                 {{ $slot }}
 
                 <footer class="mt-auto pb-6 text-center text-xs text-gray-500">
-                    Feedback is read by the {{ config('app.name') }} team only.
+                    {{ __('feedback::feedback.form.footer', ['app' => config('app.name')]) }}
                 </footer>
             </div>
         </main>

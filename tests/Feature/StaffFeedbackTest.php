@@ -247,7 +247,7 @@ it('emails the team about new feedback and new replies only when an address is c
     $routeKey = is_scalar($routeKey) ? (string) $routeKey : '';
 
     Notification::assertSentOnDemand(TeamAlert::class, fn (TeamAlert $alert): bool => $alert->toMail(new AnonymousNotifiable)->actionUrl === FeedbackResource::getUrl('view', ['record' => $feedback], tenant: Tenant::resolve())
-        && str_contains($alert->toMail(new AnonymousNotifiable)->actionUrl, $routeKey));
+        && str($alert->toMail(new AnonymousNotifiable)->actionUrl)->contains($routeKey));
 
     Notification::fake();
     config(['feedback.notify_email' => null]);

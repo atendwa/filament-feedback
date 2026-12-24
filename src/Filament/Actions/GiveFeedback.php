@@ -31,12 +31,12 @@ final class GiveFeedback extends Action
         parent::setUp();
 
         $this->icon('heroicon-o-chat-bubble-left-right')
-            ->label('Give Feedback')
+            ->label(__('feedback::feedback.give.label'))
             ->slideOver()
             ->color('gray')
-            ->modalHeading('Give feedback')
-            ->modalDescription('Tell us what works, what does not, and what you would like to see.')
-            ->modalSubmitActionLabel('Send feedback')
+            ->modalHeading(__('feedback::feedback.give.heading'))
+            ->modalDescription(__('feedback::feedback.give.description'))
+            ->modalSubmitActionLabel(__('feedback::feedback.give.submit'))
             ->schema($this->fields())
             ->action(fn (array $data) => $this->sendFeedback($data));
     }
@@ -56,44 +56,44 @@ final class GiveFeedback extends Action
         $anonymous = fn (Get $get): bool => (bool) $get('is_anonymous');
 
         return [
-            Select::make('category')->options(Feedback::categories())->native(condition: false),
-            TextInput::make('title')->label('Subject')->required()->maxLength(120),
-            Textarea::make('message')->label('Your feedback')->required()->minLength(10)->maxLength(5000)->rows(6),
+            Select::make('category')->label(__('feedback::feedback.fields.category'))->options(Feedback::categories())->native(condition: false),
+            TextInput::make('title')->label(__('feedback::feedback.form.subject'))->required()->maxLength(120),
+            Textarea::make('message')->label(__('feedback::feedback.form.message'))->required()->minLength(10)->maxLength(5000)->rows(6),
             $this->visibilityField(),
             $this->anonymityNotice()->visible($anonymous),
             Toggle::make('wants_replies')
-                ->label('I want to read replies and follow up')
+                ->label(__('feedback::feedback.give.wants_replies'))
                 ->live()
-                ->helperText('Turn this off and the team cannot answer you.'),
+                ->helperText(__('feedback::feedback.give.wants_replies_help')),
             TextInput::make('contact_email')
-                ->label('Email me the private link')
+                ->label(__('feedback::feedback.give.email'))
                 ->email()
-                ->helperText('Optional. Without it the link is shown once after you send.')
+                ->helperText(__('feedback::feedback.give.email_help'))
                 ->visible(fn (Get $get): bool => $anonymous($get) && (bool) $get('wants_replies')),
         ];
     }
 
     private function anonymityNotice(): Callout
     {
-        return Callout::make('Anonymous is not untraceable')
-            ->description('Staff will never see your name, but your account is recorded privately so abuse can be stopped. Only a system administrator with direct database access could look it up. Your only way back to an anonymous conversation is the private link.')
+        return Callout::make(__('feedback::feedback.give.anonymity_heading'))
+            ->description(__('feedback::feedback.give.anonymity_notice'))
             ->warning();
     }
 
     private function visibilityField(): Radio
     {
         return Radio::make('is_anonymous')
-            ->label('Who can see this?')
+            ->label(__('feedback::feedback.form.visibility'))
             ->live()
             ->default(0)
             ->required()
             ->options([
-                0 => 'Share my name',
-                1 => 'Stay anonymous',
+                0 => __('feedback::feedback.form.named'),
+                1 => __('feedback::feedback.form.anonymous'),
             ])
             ->descriptions([
-                0 => 'The team sees who wrote it and can answer you in the system.',
-                1 => 'The team sees a nickname instead of your name.',
+                0 => __('feedback::feedback.give.named_help'),
+                1 => __('feedback::feedback.form.anonymous_help'),
             ]);
     }
 
@@ -121,14 +121,14 @@ final class GiveFeedback extends Action
     {
         $notification = Notification::make()
             ->success()
-            ->title('Thank you for your feedback')
-            ->body('Reference ' . $feedback->reference() . '.');
+            ->title(__('feedback::feedback.give.thanks'))
+            ->body(__('feedback::feedback.give.reference', ['reference' => $feedback->reference()]));
 
         return $feedback->wants_replies && $feedback->is_anonymous
             ? $notification->persistent()
-                ->body('Reference ' . $feedback->reference() . '. Save your private link: it is the only way back to this conversation.')
+                ->body(__('feedback::feedback.give.save_link', ['reference' => $feedback->reference()]))
                 ->actions([
-                    Action::make('open')->label('Open private link')->url($feedback->threadUrl(), shouldOpenInNewTab: true),
+                    Action::make('open')->label(__('feedback::feedback.give.open_link'))->url($feedback->threadUrl(), shouldOpenInNewTab: true),
                 ])
             : $notification;
     }
