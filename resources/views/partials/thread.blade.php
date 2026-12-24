@@ -15,9 +15,9 @@
             </time>
         </div>
         <div
-            class="whitespace-pre-line rounded-2xl rounded-tl-sm bg-white p-4 text-sm leading-6 shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10"
+            class="rounded-2xl rounded-tl-sm bg-white p-4 text-sm leading-6 shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10"
         >
-            {{ $feedback->message }}
+            <p class="whitespace-pre-line">{{ $feedback->message }}</p>
         </div>
     </li>
 
@@ -32,9 +32,9 @@
                     {{ $comment->authorName($forStaff) }}
                     @if ($comment->is_internal)
                         <span
-                            class="ml-1 rounded-full bg-gray-200 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-700"
+                            class="ml-1 rounded-full bg-gray-200 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-gray-700 uppercase"
                         >
-                            Internal note
+                            {{ __('feedback::feedback.inbox.internal_note') }}
                         </span>
                     @endif
                 </span>
@@ -44,7 +44,7 @@
             </div>
             <div
                 @class([
-                    'max-w-[90%] whitespace-pre-line p-4 text-sm leading-6 shadow-sm ring-1',
+                    'max-w-[90%] p-4 text-sm leading-6 shadow-sm ring-1',
                     'rounded-2xl rounded-tl-sm bg-white ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10' =>
                         $comment->is_from_submitter,
                     'bg-primary-50 ring-primary-600/10 dark:bg-primary-950 rounded-2xl rounded-tr-sm' =>
@@ -52,7 +52,7 @@
                     'rounded-2xl rounded-tr-sm bg-gray-100 ring-gray-950/10 dark:bg-gray-800' => $comment->is_internal,
                 ])
             >
-                {{ $comment->body }}
+                <p class="whitespace-pre-line">{{ $comment->body }}</p>
             </div>
         </li>
     @endforeach

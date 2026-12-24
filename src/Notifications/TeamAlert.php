@@ -36,9 +36,9 @@ class TeamAlert extends Notification implements ShouldQueue
         return (new MailMessage)
             ->subject($this->headline)
             ->greeting($this->headline)
-            ->line($this->feedback->category !== null ? 'Topic: ' . $this->feedback->category : 'No topic chosen')
+            ->line($this->feedback->category !== null ? __('feedback::feedback.mail.topic', ['topic' => $this->feedback->category]) : __('feedback::feedback.mail.no_topic'))
             ->line('"' . Str::limit($this->feedback->message, 300) . '"')
-            ->line($this->feedback->wants_replies ? 'The submitter wants replies.' : 'The submitter opted out of replies.')
-            ->action('Open the feedback', FeedbackResource::getUrl('view', ['record' => $this->feedback], tenant: Tenant::resolve()));
+            ->line($this->feedback->wants_replies ? __('feedback::feedback.mail.wants_replies') : __('feedback::feedback.mail.opted_out'))
+            ->action(__('feedback::feedback.mail.open'), FeedbackResource::getUrl('view', ['record' => $this->feedback], tenant: Tenant::resolve()));
     }
 }

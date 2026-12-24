@@ -25,8 +25,6 @@ class MyFeedbackResource extends Resource
 
     protected static string|BackedEnum|null $activeNavigationIcon = 'heroicon-s-chat-bubble-left-right';
 
-    protected static ?string $navigationLabel = 'My feedback';
-
     protected static ?string $slug = 'my-feedback';
 
     protected static ?string $recordTitleAttribute = 'title';
@@ -34,6 +32,11 @@ class MyFeedbackResource extends Resource
     protected static ?string $model = Feedback::class;
 
     protected static bool $isScopedToTenant = false;
+
+    public static function getNavigationLabel(): string
+    {
+        return __('feedback::feedback.navigation.mine');
+    }
 
     public static function getNavigationGroup(): string|UnitEnum|null
     {
@@ -47,12 +50,12 @@ class MyFeedbackResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return 'feedback';
+        return __('feedback::feedback.model.singular');
     }
 
     public static function getPluralModelLabel(): string
     {
-        return 'my feedback';
+        return __('feedback::feedback.model.mine');
     }
 
     public static function canAccess(): bool
@@ -103,13 +106,13 @@ class MyFeedbackResource extends Resource
         return $table
             ->defaultSort('last_activity_at', 'desc')
             ->columns([
-                TextColumn::make('title')->searchable()->weight('medium')->limit(60),
-                TextColumn::make('category')->badge()->color('gray'),
-                TextColumn::make('status')->badge(),
-                TextColumn::make('last_activity_at')->label('Last activity')->since()->sortable(),
+                TextColumn::make('title')->label(__('feedback::feedback.fields.title'))->searchable()->weight('medium')->limit(60),
+                TextColumn::make('category')->label(__('feedback::feedback.fields.category'))->badge()->color('gray'),
+                TextColumn::make('status')->label(__('feedback::feedback.fields.status'))->badge(),
+                TextColumn::make('last_activity_at')->label(__('feedback::feedback.fields.last_activity'))->since()->sortable(),
             ])
             ->recordUrl(fn (Feedback $record): string => static::getUrl('view', ['record' => $record]))
-            ->emptyStateHeading('You have not sent any feedback under your name')
-            ->emptyStateDescription('Use Give Feedback on the dashboard. Anonymous feedback is not listed here; use the private link you were given.');
+            ->emptyStateHeading(__('feedback::feedback.mine.empty_heading'))
+            ->emptyStateDescription(__('feedback::feedback.mine.empty_description'));
     }
 }

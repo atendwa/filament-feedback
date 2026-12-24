@@ -47,10 +47,10 @@ class FeedbackComment extends Model
     public function authorName(bool $forStaff): string
     {
         if ($this->is_from_submitter) {
-            return $this->feedback?->submitterName() ?? 'Guest';
+            return $this->feedback?->submitterName() ?? __('feedback::feedback.people.guest');
         }
 
-        return $forStaff ? (Users::name($this->user) ?? 'Support') : 'Support team';
+        return $forStaff ? (Users::name($this->user) ?? __('feedback::feedback.people.staff')) : __('feedback::feedback.people.team');
     }
 
     /**

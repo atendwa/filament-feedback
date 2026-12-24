@@ -25,8 +25,6 @@ class FeedbackResource extends Resource
 
     protected static string|BackedEnum|null $activeNavigationIcon = 'heroicon-s-inbox-stack';
 
-    protected static ?string $navigationLabel = 'Feedback inbox';
-
     protected static ?string $recordTitleAttribute = 'title';
 
     protected static ?string $model = Feedback::class;
@@ -41,6 +39,11 @@ class FeedbackResource extends Resource
         return NavigationConfig::cluster();
     }
 
+    public static function getNavigationLabel(): string
+    {
+        return __('feedback::feedback.navigation.inbox');
+    }
+
     public static function getNavigationGroup(): string|UnitEnum|null
     {
         return NavigationConfig::group('group');
@@ -53,12 +56,12 @@ class FeedbackResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return 'feedback';
+        return __('feedback::feedback.model.singular');
     }
 
     public static function getPluralModelLabel(): string
     {
-        return 'feedback';
+        return __('feedback::feedback.model.plural');
     }
 
     /**

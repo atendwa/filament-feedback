@@ -13,11 +13,14 @@ return [
 
     'path' => 'give-feedback',
 
+    'reference_prefix' => 'FB-',
+
     'tenant' => null,
 
     'user_model' => null,
 
     'public' => [
+        'enabled' => true,
         'vite' => null,
         'head' => null,
         'logo' => null,

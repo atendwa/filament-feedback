@@ -17,7 +17,7 @@ final class TeamInbox
         $configured = config('feedback.notify_email');
 
         return array_values(collect(explode(',', is_string($configured) ? $configured : ''))
-            ->map(fn (string $address): string => mb_trim($address))
+            ->map(fn (string $address): string => str($address)->trim()->toString())
             ->filter(fn (string $address): bool => filter_var($address, FILTER_VALIDATE_EMAIL) !== false)
             ->all());
     }

@@ -96,7 +96,7 @@ class Feedback extends Model
 
     public function reference(): string
     {
-        return 'FB-' . mb_str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
+        return config()->string('feedback.reference_prefix', 'FB-') . mb_str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
     }
 
     public function submitterName(): string
@@ -105,7 +105,7 @@ class Feedback extends Model
             return $this->alias;
         }
 
-        return Users::name($this->user) ?? $this->name ?: 'Guest';
+        return Users::name($this->user) ?? $this->name ?: __('feedback::feedback.people.guest');
     }
 
     /**

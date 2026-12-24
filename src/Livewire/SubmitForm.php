@@ -11,12 +11,10 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 use RuntimeException;
 
 #[Layout(name: 'feedback::layouts.public')]
-#[Title(content: 'Give feedback')]
 class SubmitForm extends Component
 {
     public string $category = '';
@@ -60,7 +58,7 @@ class SubmitForm extends Component
         if ($this->throttled()) {
             $this->addError(
                 'throttle',
-                'You have sent a lot of feedback recently. Please try again later.',
+                __('feedback::feedback.form.throttled'),
             );
 
             return;
@@ -81,7 +79,7 @@ class SubmitForm extends Component
     {
         return view('feedback::livewire.submit-form', [
             'categories' => config()->array('feedback.categories'),
-        ]);
+        ])->title(__('feedback::feedback.form.page_title'));
     }
 
     /**

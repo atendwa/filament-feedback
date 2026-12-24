@@ -35,13 +35,13 @@ class FeedbackReceived extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('We received your feedback (' . $this->feedback->reference() . ')')
-            ->greeting('Thank you for telling us what you think')
+            ->subject(__('feedback::feedback.mail.received_subject', ['reference' => $this->feedback->reference()]))
+            ->greeting(__('feedback::feedback.mail.received_greeting'))
             ->line('"' . $this->feedback->title . '"')
-            ->line('Use the button below to read our replies and to write back. Keep this email: the link is private to you and does not expire.')
-            ->action('Open your conversation', $this->feedback->threadUrl())
+            ->line(__('feedback::feedback.mail.received_link'))
+            ->action(__('feedback::feedback.mail.received_open'), $this->feedback->threadUrl())
             ->line($this->feedback->is_anonymous
-                ? 'Our staff only see the nickname "' . $this->feedback->alias . '", never your name.'
-                : 'Our staff can see your name on this feedback.');
+                ? __('feedback::feedback.mail.received_anonymous', ['alias' => $this->feedback->alias])
+                : __('feedback::feedback.mail.received_named'));
     }
 }

@@ -56,11 +56,11 @@ final class AddComment
     {
         throw_if(
             $fromSubmitter && ! $feedback->canBeRepliedTo(),
-            'This conversation is not open for replies.',
+            __('feedback::feedback.errors.closed'),
         );
         throw_if(
             ! $fromSubmitter && ! $internal && ! $feedback->wants_replies,
-            'The submitter chose not to receive replies, so only internal notes can be added.',
+            __('feedback::feedback.errors.opted_out'),
         );
     }
 

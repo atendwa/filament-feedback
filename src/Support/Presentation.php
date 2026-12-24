@@ -17,12 +17,12 @@ final class Presentation
         return $schema->columns(1)->components([
             FeedbackSummary::section($viewer),
 
-            Callout::make('This person opted out of replies')
-                ->description('There is no private link for them, so only internal notes can be added.')
+            Callout::make(__('feedback::feedback.inbox.opted_out_heading'))
+                ->description(__('feedback::feedback.inbox.opted_out_notice'))
                 ->info()
                 ->visible(fn (Feedback $record): bool => $viewer === 'staff' && ! $record->wants_replies),
 
-            Section::make('Conversation')->schema([
+            Section::make(__('feedback::feedback.inbox.conversation'))->schema([
                 ViewEntry::make('thread')->hiddenLabel()->view('feedback::filament.thread')->viewData(['viewer' => $viewer])->columnSpanFull(),
             ]),
         ]);
