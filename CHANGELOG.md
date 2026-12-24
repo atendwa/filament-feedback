@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-25)
 
 - The public form and conversations are styled without a custom theme. The public page uses the default panel's theme and
   colours when `feedback.public.vite` is empty.
