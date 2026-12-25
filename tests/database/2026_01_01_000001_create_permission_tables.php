@@ -14,13 +14,18 @@ return new class extends Migration
     public function up(): void
     {
         $teams = config('permission.teams');
-        $tableNames = config('permission.table_names');
-        $columnNames = config('permission.column_names');
+        /** @var array{permissions: string, roles: string, model_has_permissions: string, model_has_roles: string, role_has_permissions: string} $tableNames */
+        $tableNames = config()->array('permission.table_names');
+        /** @var array{role_pivot_key?: string, permission_pivot_key?: string, model_morph_key: string, team_foreign_key: string} $columnNames */
+        $columnNames = config()->array('permission.column_names');
         $pivotRole = $columnNames['role_pivot_key'] ?? 'role_id';
         $pivotPermission = $columnNames['permission_pivot_key'] ?? 'permission_id';
 
-        throw_if(empty($tableNames), Exception::class, 'Error: config/permission.php not loaded. Run [php artisan config:clear] and try again.');
-        throw_if($teams && empty($columnNames['team_foreign_key'] ?? null), Exception::class, 'Error: team_foreign_key on config/permission.php not loaded. Run [php artisan config:clear] and try again.');
+        throw_if(
+            $teams && $columnNames['team_foreign_key'] === '',
+            Exception::class,
+            'Error: team_foreign_key on config/permission.php not loaded. Run [php artisan config:clear] and try again.',
+        );
 
         Schema::create($tableNames['permissions'], static function (Blueprint $table): void {
             // $table->engine('InnoDB');
@@ -54,7 +59,10 @@ return new class extends Migration
 
             $table->string('model_type');
             $table->unsignedBigInteger($columnNames['model_morph_key']);
-            $table->index([$columnNames['model_morph_key'], 'model_type'], 'model_has_permissions_model_id_model_type_index');
+            $table->index(
+                [$columnNames['model_morph_key'], 'model_type'],
+                'model_has_permissions_model_id_model_type_index',
+            );
 
             $table->foreign($pivotPermission)
                 ->references('id') // permission id
@@ -62,7 +70,10 @@ return new class extends Migration
                 ->onDelete('cascade');
             if ($teams) {
                 $table->unsignedBigInteger($columnNames['team_foreign_key']);
-                $table->index($columnNames['team_foreign_key'], 'model_has_permissions_team_foreign_key_index');
+                $table->index(
+                    $columnNames['team_foreign_key'],
+                    'model_has_permissions_team_foreign_key_index',
+                );
 
                 $table->primary([$columnNames['team_foreign_key'], $pivotPermission, $columnNames['model_morph_key'], 'model_type'],
                     'model_has_permissions_permission_model_type_primary');
@@ -78,7 +89,10 @@ return new class extends Migration
 
             $table->string('model_type');
             $table->unsignedBigInteger($columnNames['model_morph_key']);
-            $table->index([$columnNames['model_morph_key'], 'model_type'], 'model_has_roles_model_id_model_type_index');
+            $table->index(
+                [$columnNames['model_morph_key'], 'model_type'],
+                'model_has_roles_model_id_model_type_index',
+            );
 
             $table->foreign($pivotRole)
                 ->references('id') // role id
@@ -86,7 +100,10 @@ return new class extends Migration
                 ->onDelete('cascade');
             if ($teams) {
                 $table->unsignedBigInteger($columnNames['team_foreign_key']);
-                $table->index($columnNames['team_foreign_key'], 'model_has_roles_team_foreign_key_index');
+                $table->index(
+                    $columnNames['team_foreign_key'],
+                    'model_has_roles_team_foreign_key_index',
+                );
 
                 $table->primary([$columnNames['team_foreign_key'], $pivotRole, $columnNames['model_morph_key'], 'model_type'],
                     'model_has_roles_role_model_type_primary');
@@ -110,12 +127,15 @@ return new class extends Migration
                 ->on($tableNames['roles'])
                 ->onDelete('cascade');
 
-            $table->primary([$pivotPermission, $pivotRole], 'role_has_permissions_permission_id_role_id_primary');
+            $table->primary(
+                [$pivotPermission, $pivotRole],
+                'role_has_permissions_permission_id_role_id_primary',
+            );
         });
 
         app('cache')
-            ->store(config('permission.cache.store') != 'default' ? config('permission.cache.store') : null)
-            ->forget(config('permission.cache.key'));
+            ->store(config('permission.cache.store') !== 'default' ? config()->string('permission.cache.store') : null)
+            ->forget(config()->string('permission.cache.key'));
     }
 
     /**
@@ -123,9 +143,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        $tableNames = config('permission.table_names');
-
-        throw_if(empty($tableNames), Exception::class, 'Error: config/permission.php not found and defaults could not be merged. Please publish the package configuration before proceeding, or drop the tables manually.');
+        /** @var array{permissions: string, roles: string, model_has_permissions: string, model_has_roles: string, role_has_permissions: string} $tableNames */
+        $tableNames = config()->array('permission.table_names');
 
         Schema::drop($tableNames['role_has_permissions']);
         Schema::drop($tableNames['model_has_roles']);

@@ -11,18 +11,20 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\RateLimiter;
 use InvalidArgumentException;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 use RuntimeException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 #[Layout(name: 'feedback::layouts.public')]
-#[Title(content: 'Your feedback')]
 class Thread extends Component
 {
     public Feedback $feedback;
 
     public string $body = '';
 
+    /**
+     * @throws HttpException
+     */
     public function mount(Feedback $feedback): void
     {
         abort_if(! $feedback->wants_replies, 404);
@@ -41,14 +43,14 @@ class Thread extends Component
         $key = 'feedback-reply:' . $this->feedback->uuid;
 
         if (RateLimiter::tooManyAttempts($key, 20)) {
-            $this->addError('body', 'Please wait a little before sending more replies.');
+            $this->addError('body', __('feedback::feedback.thread.throttled'));
 
             return;
         }
 
         RateLimiter::hit($key, 3600);
 
-        app(AddComment::class)->handle($this->feedback, Arr::string($data, 'body'));
+        app(AddComment::class)->execute($this->feedback, Arr::string($data, 'body'));
 
         $this->reset('body');
         $this->feedback->refresh();
@@ -58,6 +60,6 @@ class Thread extends Component
     {
         return view('feedback::livewire.thread', [
             'comments' => $this->feedback->comments()->where('is_internal', operator: false)->with('feedback')->get(),
-        ]);
+        ])->title(__('feedback::feedback.thread.page_title'));
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Atendwa\Feedback\Models;
 
+use Atendwa\Feedback\Concerns\IsPrunable;
 use Atendwa\Feedback\Support\Users;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,6 +22,8 @@ use InvalidArgumentException;
  */
 class FeedbackComment extends Model
 {
+    use IsPrunable;
+
     protected $guarded = ['id'];
 
     /**
@@ -44,10 +47,10 @@ class FeedbackComment extends Model
     public function authorName(bool $forStaff): string
     {
         if ($this->is_from_submitter) {
-            return $this->feedback?->submitterName() ?? 'Guest';
+            return $this->feedback?->submitterName() ?? __('feedback::feedback.people.guest');
         }
 
-        return $forStaff ? (Users::name($this->user) ?? 'Support') : 'Support team';
+        return $forStaff ? (Users::name($this->user) ?? __('feedback::feedback.people.staff')) : __('feedback::feedback.people.team');
     }
 
     /**

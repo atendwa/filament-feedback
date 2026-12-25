@@ -21,11 +21,14 @@ final class AnnounceComment
      * @throws InvalidArgumentException
      * @throws RuntimeException
      */
-    public function handle(Feedback $feedback, FeedbackComment $comment, bool $fromSubmitter, bool $internal, bool $resolving): void
+    public function execute(Feedback $feedback, FeedbackComment $comment, bool $fromSubmitter, bool $internal, bool $resolving): void
     {
         if ($fromSubmitter) {
-            Notification::send(Responders::all(), new StaffAlert($feedback, 'New reply on ' . $feedback->reference()));
-            TeamInbox::notify(new TeamAlert($feedback, 'New reply on ' . $feedback->reference()));
+            Notification::send(
+                Responders::all(),
+                new StaffAlert($feedback, __('feedback::feedback.mail.new_reply', ['reference' => $feedback->reference()])),
+            );
+            TeamInbox::notify(new TeamAlert($feedback, __('feedback::feedback.mail.new_reply', ['reference' => $feedback->reference()])));
         } elseif (! $internal) {
             $this->tellSubmitter($feedback, $comment, $resolving);
         }

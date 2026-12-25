@@ -26,7 +26,7 @@ final class SubmitFeedback
      * @throws InvalidArgumentException
      * @throws RuntimeException
      */
-    public function handle(array $data, ?Model $user = null): Feedback
+    public function execute(array $data, ?Model $user = null): Feedback
     {
         $feedback = $this->record($data, $user);
 
@@ -37,6 +37,8 @@ final class SubmitFeedback
 
     /**
      * @param  array<array-key, mixed>  $data
+     *
+     * @throws InvalidArgumentException
      */
     private function record(array $data, ?Model $user): Feedback
     {
@@ -64,7 +66,10 @@ final class SubmitFeedback
             Notification::route('mail', $feedback->contact_email)->notify(new FeedbackReceived($feedback));
         }
 
-        Notification::send(Responders::all(), new StaffAlert($feedback, 'New feedback: ' . $feedback->title));
-        TeamInbox::notify(new TeamAlert($feedback, 'New feedback ' . $feedback->reference() . ': ' . $feedback->title));
+        Notification::send(
+            Responders::all(),
+            new StaffAlert($feedback, __('feedback::feedback.mail.new_feedback', ['title' => $feedback->title])),
+        );
+        TeamInbox::notify(new TeamAlert($feedback, __('feedback::feedback.mail.new_feedback_team', ['reference' => $feedback->reference(), 'title' => $feedback->title])));
     }
 }

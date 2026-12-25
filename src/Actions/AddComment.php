@@ -17,7 +17,7 @@ final class AddComment
      * @throws RuntimeException
      * @throws InvalidArgumentException
      */
-    public function handle(
+    public function execute(
         Feedback $feedback,
         string $body,
         ?Model $staff = null,
@@ -38,7 +38,13 @@ final class AddComment
         $this->reopenIfFinished($feedback, $fromSubmitter);
         $feedback->touchActivity();
 
-        (new AnnounceComment)->handle($feedback, $comment, $fromSubmitter, $internal, $resolving);
+        (new AnnounceComment)->execute(
+            $feedback,
+            $comment,
+            $fromSubmitter,
+            $internal,
+            $resolving,
+        );
 
         return $comment;
     }
@@ -50,11 +56,11 @@ final class AddComment
     {
         throw_if(
             $fromSubmitter && ! $feedback->canBeRepliedTo(),
-            'This conversation is not open for replies.',
+            __('feedback::feedback.errors.closed'),
         );
         throw_if(
             ! $fromSubmitter && ! $internal && ! $feedback->wants_replies,
-            'The submitter chose not to receive replies, so only internal notes can be added.',
+            __('feedback::feedback.errors.opted_out'),
         );
     }
 

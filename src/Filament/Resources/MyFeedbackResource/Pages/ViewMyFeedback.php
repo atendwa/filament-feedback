@@ -25,14 +25,14 @@ class ViewMyFeedback extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('reply')->label('Reply')->icon('heroicon-o-paper-airplane')->slideOver()
+            Action::make('reply')->label(__('feedback::feedback.actions.reply'))->icon('heroicon-o-paper-airplane')->slideOver()
                 ->visible(fn (): bool => $this->feedback()->canBeRepliedTo())
-                ->schema([Textarea::make('body')->label('Your reply')->required()->rows(6)->maxLength(5000)])
+                ->schema([Textarea::make('body')->label(__('feedback::feedback.fields.reply'))->required()->rows(6)->maxLength(5000)])
                 ->action(function (array $data): void {
                     try {
-                        app(AddComment::class)->handle($this->feedback(), Arr::string($data, 'body'));
+                        app(AddComment::class)->execute($this->feedback(), Arr::string($data, 'body'));
                         $this->feedback()->unsetRelation('comments');
-                        Toast::success('Reply sent.');
+                        Toast::success(__('feedback::feedback.actions.reply_sent'));
                     } catch (Throwable $throwable) {
                         Toast::error($throwable);
                     }

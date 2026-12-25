@@ -25,8 +25,8 @@ final class Toast
         }
 
         Notification::make()
-            ->title('Something went wrong')
-            ->body($readable ? $throwable->getMessage() : 'Please try again, and contact support if the problem continues.')
+            ->title(__('feedback::feedback.errors.failed'))
+            ->body($readable ? $throwable->getMessage() : __('feedback::feedback.errors.failed_help'))
             ->danger()
             ->persistent()
             ->send();

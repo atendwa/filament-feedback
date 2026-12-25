@@ -1,0 +1,41 @@
+<?php
+
+namespace Livewire\Features\SupportEvents;
+
+trait TestsEvents
+{
+    /**
+     * @return $this
+     */
+    public function assertDispatched(mixed $event, mixed ...$params) {}
+
+    /**
+     * @return $this
+     */
+    public function assertNotDispatched(mixed $event, mixed ...$params) {}
+}
+
+namespace Livewire\Features\SupportTesting;
+
+trait MakesAssertions
+{
+    /**
+     * @return $this
+     */
+    public function assertSet(mixed $name, mixed $value, bool $strict = false) {}
+
+    /**
+     * @return $this
+     */
+    public function assertSee(mixed $values, bool $escape = true, bool $stripInitialData = true) {}
+}
+
+namespace Livewire\Features\SupportValidation;
+
+trait TestsValidation
+{
+    /**
+     * @return $this
+     */
+    public function assertHasNoErrors(mixed $keys = []) {}
+}

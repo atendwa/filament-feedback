@@ -27,15 +27,15 @@ class ViewFeedback extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('back')->label('Back')->icon('heroicon-o-arrow-left')->color('gray')
+            Action::make('back')->label(__('feedback::feedback.actions.back'))->icon('heroicon-o-arrow-left')->color('gray')
                 ->url(FeedbackResource::getUrl('index')),
-            $this->commentAction('reply', 'Reply', 'heroicon-o-paper-airplane', internal: false)
+            $this->commentAction('reply', __('feedback::feedback.actions.reply'), 'heroicon-o-paper-airplane', internal: false)
                 ->visible(fn (): bool => Gate::allows('respond', Feedback::class) && $this->feedback()->canBeRepliedTo())
-                ->modalDescription('The submitter is told by email, or in the system if they gave their name.'),
-            $this->commentAction('note', 'Internal note', 'heroicon-o-lock-closed', internal: true)
+                ->modalDescription(__('feedback::feedback.actions.reply_description')),
+            $this->commentAction('note', __('feedback::feedback.actions.note'), 'heroicon-o-lock-closed', internal: true)
                 ->color('gray')
                 ->visible(fn (): bool => Gate::allows('respond', Feedback::class))
-                ->modalDescription('Only staff can read notes.'),
+                ->modalDescription(__('feedback::feedback.actions.note_description')),
             StatusActions::resolve($this->feedback(...)),
             StatusActions::reopen($this->feedback(...)),
         ];
@@ -56,12 +56,17 @@ class ViewFeedback extends ViewRecord
     private function commentAction(string $name, string $label, string $icon, bool $internal): Action
     {
         return Action::make($name)->label($label)->icon($icon)->slideOver()
-            ->schema([Textarea::make('body')->label($internal ? 'Note' : 'Your reply')->required()->rows(6)->maxLength(5000)])
+            ->schema([Textarea::make('body')->label($internal ? __('feedback::feedback.fields.note') : __('feedback::feedback.fields.reply'))->required()->rows(6)->maxLength(5000)])
             ->action(function (array $data) use ($internal): void {
                 try {
-                    app(AddComment::class)->handle($this->feedback(), Arr::string($data, 'body'), auth()->user(), $internal);
+                    app(AddComment::class)->execute(
+                        $this->feedback(),
+                        Arr::string($data, 'body'),
+                        auth()->user(),
+                        $internal,
+                    );
                     $this->feedback()->unsetRelation('comments');
-                    Toast::success($internal ? 'Note added.' : 'Reply sent.');
+                    Toast::success($internal ? __('feedback::feedback.actions.note_added') : __('feedback::feedback.actions.reply_sent'));
                 } catch (Throwable $throwable) {
                     Toast::error($throwable);
                 }

@@ -11,12 +11,10 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 use RuntimeException;
 
 #[Layout(name: 'feedback::layouts.public')]
-#[Title(content: 'Give feedback')]
 class SubmitForm extends Component
 {
     public string $category = '';
@@ -58,12 +56,15 @@ class SubmitForm extends Component
         }
 
         if ($this->throttled()) {
-            $this->addError('throttle', 'You have sent a lot of feedback recently. Please try again later.');
+            $this->addError(
+                'throttle',
+                __('feedback::feedback.form.throttled'),
+            );
 
             return;
         }
 
-        $this->showReceipt(app(SubmitFeedback::class)->handle($data, auth()->user()));
+        $this->showReceipt(app(SubmitFeedback::class)->execute($data, auth()->user()));
     }
 
     public function again(): void
@@ -71,15 +72,20 @@ class SubmitForm extends Component
         $this->reset();
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function render(): View
     {
         return view('feedback::livewire.submit-form', [
             'categories' => config()->array('feedback.categories'),
-        ]);
+        ])->title(__('feedback::feedback.form.page_title'));
     }
 
     /**
      * @return array<string, array<int, mixed>>
+     *
+     * @throws InvalidArgumentException
      */
     private function validationRules(): array
     {
@@ -94,6 +100,10 @@ class SubmitForm extends Component
         ];
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
+     */
     private function throttled(): bool
     {
         $key = 'feedback:' . request()->ip();
@@ -107,6 +117,9 @@ class SubmitForm extends Component
         return false;
     }
 
+    /**
+     * @throws RuntimeException
+     */
     private function showReceipt(Feedback $feedback): void
     {
         $this->reference = $feedback->reference();

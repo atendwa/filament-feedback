@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Atendwa\Feedback\Models;
 
+use Atendwa\Feedback\Concerns\IsPrunable;
 use Atendwa\Feedback\Database\Factories\FeedbackFactory;
 use Atendwa\Feedback\Enums\Status;
 use Atendwa\Feedback\Policies\FeedbackPolicy;
@@ -20,6 +21,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use RuntimeException;
 
 /**
  * @property int $id
@@ -45,6 +47,7 @@ class Feedback extends Model
     /** @use HasFactory<FeedbackFactory> */
     use HasFactory;
 
+    use IsPrunable;
     use SoftDeletes;
 
     protected $table = 'feedback_entries';
@@ -76,6 +79,8 @@ class Feedback extends Model
 
     /**
      * @return array<string, string>
+     *
+     * @throws InvalidArgumentException
      */
     public static function categories(): array
     {
@@ -91,7 +96,7 @@ class Feedback extends Model
 
     public function reference(): string
     {
-        return 'FB-' . mb_str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
+        return config()->string('feedback.reference_prefix', 'FB-') . mb_str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
     }
 
     public function submitterName(): string
@@ -100,9 +105,12 @@ class Feedback extends Model
             return $this->alias;
         }
 
-        return Users::name($this->user) ?? $this->name ?: 'Guest';
+        return Users::name($this->user) ?? $this->name ?: __('feedback::feedback.people.guest');
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function threadUrl(): string
     {
         return URL::signedRoute('feedback.thread', ['feedback' => $this->uuid]);
