@@ -38,7 +38,7 @@
         "pestphp/pest-plugin-phpstan": "^5.2",
         "projektgopher/whisky": "^0.7.4",
         "rector/rector": "^2.9.2",
-        "spatie/laravel-permission": "^6.25"
+        "spatie/laravel-permission": "^6.25 || ^8.0"
     },
     "suggest": {
         "spatie/laravel-permission": "Lets the package alert everyone holding the Respond:Feedback permission about new feedback and replies."
