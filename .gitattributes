@@ -17,3 +17,6 @@
 /.prettierrc export-ignore
 /.prettierignore export-ignore
 /resources/css export-ignore
+/.codebook export-ignore
+/sloppy.php export-ignore
+/.sloppy-baseline.json export-ignore

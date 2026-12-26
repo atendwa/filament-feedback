@@ -1,12 +1,15 @@
 {
     "name": "atendwa/filament-feedback",
-    "description": "Feedback for Filament apps: a public form with anonymous or named submissions, a staff inbox with replies, internal notes and resolution, and \"My feedback\" for signed-in users.",
+    "description": "Collects feedback from the people who use your application, and lets staff answer it from a Filament panel.",
+    "type": "library",
     "keywords": [
         "laravel",
         "filament",
         "filament-plugin",
         "feedback",
-        "helpdesk"
+        "helpdesk",
+        "support",
+        "contact-form"
     ],
     "homepage": "https://github.com/atendwa/filament-feedback",
     "license": "MIT",
@@ -22,6 +25,8 @@
         "illuminate/support": "^12.0|^13.0"
     },
     "require-dev": {
+        "heyosseus/phpstan-sloppy": "^1.1",
+        "heyosseus/sloppy": "^1.8.4",
         "larastan/larastan": "^3.15",
         "laravel/pint": "^1.32.3",
         "nunomaduro/phpinsights": "^2.15.1",
@@ -33,7 +38,7 @@
         "pestphp/pest-plugin-phpstan": "^5.2",
         "projektgopher/whisky": "^0.7.4",
         "rector/rector": "^2.9.2",
-        "spatie/laravel-permission": "^6.25"
+        "spatie/laravel-permission": "^6.25 || ^8.0"
     },
     "suggest": {
         "spatie/laravel-permission": "Lets the package alert everyone holding the Respond:Feedback permission about new feedback and replies."
@@ -63,9 +68,11 @@
         "quality": [
             "pint --parallel --test",
             "rector --dry-run --no-diffs",
+            "sloppy ci --fail-on=high",
             "@analyse",
             "@test"
-        ]
+        ],
+        "test:coverage": "php -d pcov.directory=src vendor/bin/pest --coverage --min=95"
     },
     "config": {
         "sort-packages": true,

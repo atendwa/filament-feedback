@@ -1,0 +1,34 @@
+{
+  "one-conversation": {
+    "src/Actions/AddComment.php#AddComment.execute": {
+      "hash": "10fc61dbbee381f7",
+      "code": "    /**\n     * @throws RuntimeException\n     * @throws InvalidArgumentException\n     */\n    public function execute(\n        Feedback $feedback,\n        string $body,\n        ?Model $staff = null,\n        bool $internal = false,\n        bool $resolving = false,\n    ): FeedbackComment {\n        $fromSubmitter = ! $staff instanceof Model;\n\n        $this->ensureAllowed($feedback, $fromSubmitter, $internal);\n\n        $comment = $feedback->comments()->create([\n            'user_id' => $staff?->getKey(),\n            'is_from_submitter' => $fromSubmitter,\n            'is_internal' => $internal,\n            'body' => $body,\n        ]);\n\n        $this->reopenIfFinished($feedback, $fromSubmitter);\n        $feedback->touchActivity();\n\n        (new AnnounceComment)->execute(\n            $feedback,\n            $comment,\n            $fromSubmitter,\n            $internal,\n            $resolving,\n        );\n\n        return $comment;\n    }"
+    },
+    "src/Actions/ChangeStatus.php#ChangeStatus.resolve": {
+      "hash": "fca50c1d618e9f4c",
+      "code": "    /**\n     * @throws Throwable\n     */\n    public function resolve(Feedback $feedback, string $comment, Model $staff): void\n    {\n        DB::transaction(function () use ($feedback, $comment, $staff): void {\n            app(AddComment::class)->execute(\n                $feedback,\n                $comment,\n                $staff,\n                internal: ! $feedback->wants_replies,\n                resolving: true,\n            );\n\n            $feedback->update(['status' => Status::Resolved, 'closed_at' => now()]);\n            $feedback->touchActivity();\n        });\n    }"
+    }
+  },
+  "traps": {
+    "src/Concerns/IsPrunable.php#IsPrunable.prunable": {
+      "hash": "3407d08e175b7e8e",
+      "code": "    /**\n     * @return Builder<covariant self>\n     */\n    public function prunable(): Builder\n    {\n        return $this->newQuery()->whereRaw('1 = 0');\n    }"
+    }
+  },
+  "who-gets-told": {
+    "src/Support/Responders.php#Responders.all": {
+      "hash": "30b91950e42ade19",
+      "code": "    /**\n     * @return list<Model>\n     *\n     * @throws InvalidArgumentException\n     */\n    public static function all(): array\n    {\n        $model = Users::model();\n\n        if (! method_exists($model, 'scopePermission')) {\n            return [];\n        }\n\n        try {\n            $query = $model::query();\n            $query->scopes(['permission' => [self::PERMISSION]]);\n\n            return array_values($query->get()->all());\n        } catch (Throwable $throwable) {\n            Log::notice($throwable->getMessage());\n\n            return [];\n        }\n    }"
+    }
+  },
+  "who-sees-what": {
+    "src/Models/Feedback.php#Feedback.threadUrl": {
+      "hash": "533077ca9f2e2e04",
+      "code": "    /**\n     * @throws RuntimeException\n     */\n    public function threadUrl(): string\n    {\n        return URL::signedRoute('feedback.thread', ['feedback' => $this->uuid]);\n    }"
+    },
+    "src/Policies/FeedbackPolicy.php#FeedbackPolicy.view": {
+      "hash": "0163fc43eb84d351",
+      "code": "    public function view(Authorizable $user, Model $model): bool\n    {\n        return $user->can($this->permission('View'))\n            || ($model instanceof Feedback && ! $model->is_anonymous && $model->user_id === $user->getAuthIdentifier());\n    }"
+    }
+  }
+}
