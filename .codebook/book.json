@@ -1,7 +1,9 @@
 {
-  "title": "Feedback documentation",
+  "title": "Feedback",
   "slug": "filament-feedback",
   "mode": "documentation",
+  "type": "package",
+  "public": true,
   "summary": "Collecting feedback in Filament: who may see what, who gets told, and what to know before a change.",
   "color": "rose",
   "source": ["src", "config", "routes", "database", "resources", "tests", "composer.json", "package.json", "README.md"],
