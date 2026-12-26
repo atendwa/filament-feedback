@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use Atendwa\Feedback\Tests\Fixtures\User;
 use Atendwa\Feedback\Tests\TestCase;
 use Filament\Facades\Filament;
 use Filament\Panel;
+use Spatie\Permission\Models\Permission;
 
 pest()->extend(TestCase::class)->in('Feature', 'Unit');
 
@@ -24,4 +26,14 @@ function panelWith(string $resource): string
 function usePanel(string $id): void
 {
     Filament::setCurrentPanel(Filament::getPanel($id));
+}
+
+function staffMember(string ...$permissions): User
+{
+    $user = User::factory()->create();
+    collect($permissions)->each(
+        fn (string $name) => $user->givePermissionTo(Permission::findOrCreate($name))
+    );
+
+    return $user;
 }
