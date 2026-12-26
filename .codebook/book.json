@@ -1,0 +1,14 @@
+{
+  "title": "Feedback documentation",
+  "slug": "filament-feedback",
+  "mode": "documentation",
+  "summary": "Collecting feedback in Filament: who may see what, who gets told, and what to know before a change.",
+  "color": "rose",
+  "source": ["src", "config", "routes", "database", "resources", "tests", "composer.json", "package.json", "README.md"],
+  "reader_knows": ["laravel", "filament"],
+  "parts": [
+    { "title": "Start here", "chapters": ["what-it-is", "one-conversation"] },
+    { "title": "How it works", "chapters": ["who-sees-what", "who-gets-told"] },
+    { "title": "Look after it", "chapters": ["traps", "releasing"] }
+  ]
+}
