@@ -1,6 +1,7 @@
 includes:
     - phpstan-baseline.neon
     - vendor/larastan/larastan/extension.neon
+    - vendor/heyosseus/phpstan-sloppy/extension.neon
     - vendor/pestphp/pest-plugin-phpstan/extension.neon
 
 parameters:
@@ -15,3 +16,7 @@ parameters:
     tmpDir: build/phpstan
     bootstrapFiles:
         - phpstan-bootstrap.php
+    ignoreErrors:
+        -
+            identifier: sloppy.SL101
+            path: tests/database/2026_01_01_000001_create_permission_tables.php

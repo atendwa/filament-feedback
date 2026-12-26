@@ -20,12 +20,22 @@ The form has a hidden field, `website`. If it is filled in, the page says thanks
 
 ## The style is built by hand
 
-`resources/dist/feedback.css` is what applications get, and it is committed. After a change of the CSS, or of classes in a view, run `npm run build` and commit the result. The utilities are in
+`resources/dist/feedback.css` is what applications get, and it is committed. After a change of the CSS, or of classes in a view, run `npm run build` and commit the result. CI builds it again and fails when the two differ. The utilities are in
 the layer `components` on purpose, so that the theme of an application wins.
 
-## Settings of one plugin are shared
+## Which panel is it?
 
-`cluster()`, `sort()` and `navigationGroup()` write into the configuration. With two panels the last one wins for both.
+```codebook
+show: src/Filament/Concerns/HasFeedbackNavigation.php#HasFeedbackNavigation.registerRoutes
+```
+
+The plugin's settings belong to one panel, but Filament asks a resource for its cluster without saying which panel it means. While it registers pages and routes, no panel is the current one.
+`FeedbackPlugin.whileOn` fills that in. Never write the settings into the config instead: the last panel would win for all.
+
+## A mail is written outside every panel
+
+The team's alert is sent from the public form or a queue worker, where the current panel is the default one, and that one may have no inbox. So
+`FeedbackPlugin.inboxPanel` looks for a panel that has it. Do the same for every link into a panel from outside.
 
 ## Published copies grow old
 

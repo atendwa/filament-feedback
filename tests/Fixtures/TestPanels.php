@@ -28,5 +28,13 @@ final class TestPanels extends PanelProvider
         Filament::registerPanel(fn (): Panel => Panel::make()->id('staff')->path('staff')
             ->middleware([EncryptCookies::class, StartSession::class, ShareErrorsFromSession::class])
             ->plugins([FeedbackPlugin::make()->inboxOnly()]));
+
+        Filament::registerPanel(fn (): Panel => Panel::make()->id('help-desk')->path('help-desk')
+            ->middleware([EncryptCookies::class, StartSession::class, ShareErrorsFromSession::class])
+            ->pages([HelpCluster::class])
+            ->plugins([FeedbackPlugin::make()->inboxOnly()
+                ->navigationLabel('Questions')
+                ->cluster(HelpCluster::class)
+                ->slug('questions')]));
     }
 }

@@ -27,6 +27,7 @@ People tell an application what they think, with their name or without, and staf
 | What happens on sending, answering, resolving | `src/Actions`. The screens only call these |
 | The public form and the conversation | `src/Livewire`, `resources/views/livewire` |
 | The lists in the panel | `src/Filament/Resources`, `src/Support/InboxTable.php` |
+| Where the pages appear in the panel | [FeedbackPlugin](src/Filament/FeedbackPlugin.php#FeedbackPlugin) and [HasFeedbackNavigation](src/Filament/Concerns/HasFeedbackNavigation.php#HasFeedbackNavigation) |
 | Who may do what | [FeedbackPolicy](src/Policies/FeedbackPolicy.php#FeedbackPolicy) |
 | Mails and alerts | `src/Notifications` |
 | Any text | `resources/lang/en/feedback.php` |

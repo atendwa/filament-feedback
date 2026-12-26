@@ -7,14 +7,19 @@ kind: reference
 ```bash
 composer install
 npm install          # only to change the style
-composer quality     # Pint, Rector, PHPStan and Pest
+composer quality     # Pint, Rector, Sloppy, PHPStan and Pest
 ```
 
 It takes about a minute. The tests bring their own small application. To see it on a real page, install the folder in a Filament app as a Composer `path` repository.
 
-1. A branch from `develop`, and a pull request to it. CI runs the same checks, and PHP Insights with a minimum of 90.
-2. Write it in `CHANGELOG.md`.
-3. Merge `develop` into `main`, and push a tag such as `v1.1.0`. Packagist reads it by itself. `composer.json` holds no version.
+1. A branch from `develop`, and a pull request to it. CI runs the same checks, on Laravel 13 and 12, with a coverage minimum of 95 %, and PHP Insights with a
+   minimum of 90.
+2. Write it under `Unreleased` in `CHANGELOG.md`.
+3. When it is time to release, rename `Unreleased` to `[1.3.0] - 2027-01-31`, with the right version and date, and merge `develop` into `main`.
+   `.github/workflows/release.yml` then makes the tag and the release, and Packagist reads the tag.
+
+Merge every branch of the release into `develop` first: merging into `main` without a new version releases nothing. GitHub allows only merge commits here,
+because a squash makes the next release conflict with itself.
 
 ## Take care with
 
