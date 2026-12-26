@@ -58,8 +58,5 @@
             "style": "pre"
         },
         "single_import_per_statement": true
-    },
-    "exclude": [
-        "modules/Accounts/src/dump"
-    ]
+    }
 }

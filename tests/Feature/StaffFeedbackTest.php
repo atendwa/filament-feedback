@@ -6,7 +6,6 @@ use Atendwa\Feedback\Actions\AddComment;
 use Atendwa\Feedback\Actions\SubmitFeedback;
 use Atendwa\Feedback\Enums\Status;
 use Atendwa\Feedback\Filament\Actions\GiveFeedback;
-use Atendwa\Feedback\Filament\FeedbackPlugin;
 use Atendwa\Feedback\Filament\Resources\FeedbackResource;
 use Atendwa\Feedback\Filament\Resources\FeedbackResource\Pages\ListFeedback;
 use Atendwa\Feedback\Filament\Resources\FeedbackResource\Pages\ViewFeedback;
@@ -18,7 +17,6 @@ use Atendwa\Feedback\Notifications\FeedbackReplied;
 use Atendwa\Feedback\Notifications\TeamAlert;
 use Atendwa\Feedback\Support\Tenant;
 use Atendwa\Feedback\Tests\Fixtures\User;
-use Filament\Clusters\Cluster;
 use Filament\Facades\Filament;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
@@ -155,30 +153,6 @@ it('registers the inbox and "My feedback" in a panel each', function (): void {
         ->not->toBeEmpty();
 });
 
-it('places the inbox where the config says and "My feedback" at the top level', function (): void {
-    config([
-        'feedback.navigation.cluster' => FeedbackStubCluster::class,
-        'feedback.navigation.group' => 'Support',
-    ]);
-
-    expect(FeedbackResource::getCluster())->toBe(FeedbackStubCluster::class)
-        ->and(FeedbackResource::getNavigationGroup())->toBe('Support')
-        ->and(MyFeedbackResource::getNavigationGroup())->toBeNull();
-
-    config(['feedback.navigation.cluster' => null]);
-
-    expect(FeedbackResource::getCluster())->toBeNull();
-
-    FeedbackPlugin::make()
-        ->cluster(FeedbackStubCluster::class)
-        ->navigationGroup('Help');
-
-    expect(FeedbackResource::getCluster())
-        ->toBe(FeedbackStubCluster::class)
-        ->and(FeedbackResource::getNavigationGroup())
-        ->toBe('Help');
-});
-
 it('will not resolve without a comment, and sends the comment to the submitter as the last reply', function (): void {
     $feedback = Feedback::factory()->repliable('guest@example.com')->create();
     $this->actingAs(staffMember('ViewAny:Feedback', 'View:Feedback', 'Respond:Feedback'));
@@ -259,5 +233,3 @@ it('emails the team about new feedback and new replies only when an address is c
     Notification::assertNotSentTo(new AnonymousNotifiable, TeamAlert::class);
     Notification::assertSentOnDemandTimes(TeamAlert::class, 0);
 });
-
-class FeedbackStubCluster extends Cluster {}

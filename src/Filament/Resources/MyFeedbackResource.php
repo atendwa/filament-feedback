@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Atendwa\Feedback\Filament\Resources;
 
+use Atendwa\Feedback\Filament\Concerns\HasFeedbackNavigation;
 use Atendwa\Feedback\Filament\Resources\MyFeedbackResource\Pages\ListMyFeedback;
 use Atendwa\Feedback\Filament\Resources\MyFeedbackResource\Pages\ViewMyFeedback;
 use Atendwa\Feedback\Models\Feedback;
-use Atendwa\Feedback\Support\NavigationConfig;
 use Atendwa\Feedback\Support\Presentation;
 use BackedEnum;
 use Filament\Resources\Pages\PageRegistration;
@@ -17,10 +17,11 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use UnitEnum;
 
 class MyFeedbackResource extends Resource
 {
+    use HasFeedbackNavigation;
+
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-chat-bubble-left-right';
 
     protected static string|BackedEnum|null $activeNavigationIcon = 'heroicon-s-chat-bubble-left-right';
@@ -32,21 +33,6 @@ class MyFeedbackResource extends Resource
     protected static ?string $model = Feedback::class;
 
     protected static bool $isScopedToTenant = false;
-
-    public static function getNavigationLabel(): string
-    {
-        return __('feedback::feedback.navigation.mine');
-    }
-
-    public static function getNavigationGroup(): string|UnitEnum|null
-    {
-        return NavigationConfig::group('mine_group');
-    }
-
-    public static function getNavigationSort(): ?int
-    {
-        return NavigationConfig::sort('mine_sort');
-    }
 
     public static function getModelLabel(): string
     {
@@ -114,5 +100,15 @@ class MyFeedbackResource extends Resource
             ->recordUrl(fn (Feedback $record): string => static::getUrl('view', ['record' => $record]))
             ->emptyStateHeading(__('feedback::feedback.mine.empty_heading'))
             ->emptyStateDescription(__('feedback::feedback.mine.empty_description'));
+    }
+
+    protected static function defaultNavigationLabel(): string
+    {
+        return __('feedback::feedback.navigation.mine');
+    }
+
+    protected static function configPrefix(): string
+    {
+        return 'mine_';
     }
 }

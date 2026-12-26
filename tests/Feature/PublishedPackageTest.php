@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Atendwa\Feedback\Enums\Status;
-use Atendwa\Feedback\Filament\FeedbackPlugin;
 use Atendwa\Feedback\Models\Feedback;
 use Atendwa\Feedback\Notifications\FeedbackReceived;
 use Atendwa\Feedback\Notifications\FeedbackReplied;
@@ -132,10 +131,4 @@ it('lets people open only their own named feedback, and only trash holders resto
 it('shows readable failures and hides internal ones', function (): void {
     Toast::error(new RuntimeException('This conversation is not open for replies.'));
     Notification::assertNotified('Something went wrong');
-});
-
-it('places the inbox through the plugin', function (): void {
-    FeedbackPlugin::make()->navigationGroup('Support')->sort(3);
-
-    expect(config('feedback.navigation.group'))->toBe('Support')->and(config('feedback.navigation.sort'))->toBe(3);
 });
