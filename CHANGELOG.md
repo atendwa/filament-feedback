@@ -2,6 +2,13 @@
 
 All notable changes to `atendwa/filament-feedback` are documented here, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.1] - 2026-12-27
+
+### Security
+
+- What people write is plain text in every mail and panel notification. Before, a visitor could put a link or a picture from another site in the
+  mails and notifications your staff receive. Scripts could not run. Update if your feedback page is public.
+
 ## [1.2.0] - 2026-12-26
 
 ### Added
