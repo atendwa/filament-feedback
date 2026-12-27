@@ -41,3 +41,9 @@ it('alerts no responders when the user model has no permission support', functio
 
     expect(Responders::all())->toBeEmpty();
 });
+
+it('refuses a user model that is not one', function (mixed $model): void {
+    config(['feedback.user_model' => $model]);
+
+    expect(fn (): string => Users::model())->toThrow(InvalidArgumentException::class, 'feedback.user_model');
+})->with([stdClass::class, 'App\\Models\\Gone', 5]);

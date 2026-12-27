@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Atendwa\Feedback\Actions\AddComment;
+use Atendwa\Feedback\Actions\ChangeStatus;
 use Atendwa\Feedback\Actions\SubmitFeedback;
 use Atendwa\Feedback\Enums\Status;
 use Atendwa\Feedback\Filament\Actions\GiveFeedback;
@@ -13,30 +14,25 @@ use Atendwa\Feedback\Filament\Resources\MyFeedbackResource;
 use Atendwa\Feedback\Filament\Resources\MyFeedbackResource\Pages\ListMyFeedback;
 use Atendwa\Feedback\Filament\Resources\MyFeedbackResource\Pages\ViewMyFeedback;
 use Atendwa\Feedback\Models\Feedback;
+use Atendwa\Feedback\Models\FeedbackComment;
 use Atendwa\Feedback\Notifications\FeedbackReplied;
+use Atendwa\Feedback\Notifications\StaffAlert;
 use Atendwa\Feedback\Notifications\TeamAlert;
 use Atendwa\Feedback\Support\Tenant;
+use Atendwa\Feedback\Support\Toast as ErrorToast;
 use Atendwa\Feedback\Tests\Fixtures\User;
 use Filament\Facades\Filament;
+use Filament\Notifications\Notification as Toast;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Notification;
 use function Pest\Livewire\livewire;
-use Spatie\Permission\Models\Permission;
 
 beforeEach(function (): void {
     usePanel(panelWith(FeedbackResource::class));
     Notification::fake();
 });
-
-function staffMember(string ...$permissions): User
-{
-    $user = User::factory()->create();
-    collect($permissions)->each(
-        fn (string $name) => $user->givePermissionTo(Permission::findOrCreate($name))
-    );
-
-    return $user;
-}
 
 it('shows staff the nickname of an anonymous submission and the name of a named one', function (): void {
     $named = Feedback::factory()
@@ -232,4 +228,117 @@ it('emails the team about new feedback and new replies only when an address is c
 
     Notification::assertNotSentTo(new AnonymousNotifiable, TeamAlert::class);
     Notification::assertSentOnDemandTimes(TeamAlert::class, 0);
+});
+
+it('opens a resolved conversation again when the submitter replies', function (): void {
+    $feedback = Feedback::factory()->repliable()->create(['status' => Status::Resolved, 'closed_at' => now()]);
+
+    app(AddComment::class)->execute($feedback, 'It happened again.');
+
+    expect($feedback->refresh()->status)->toBe(Status::Open)->and($feedback->closed_at)->toBeNull();
+});
+
+it('keeps a resolved conversation resolved when staff add a note', function (): void {
+    $feedback = Feedback::factory()->repliable()->create(['status' => Status::Resolved, 'closed_at' => now()]);
+
+    app(AddComment::class)->execute($feedback, 'For the record.', staffMember(), internal: true);
+
+    expect($feedback->refresh()->status)->toBe(Status::Resolved);
+});
+
+it('tells a named person about a reply in the system, and an anonymous one only by the address they left', function (): void {
+    $person = User::factory()->createOne();
+    $named = Feedback::factory()->for($person)->repliable()->create();
+    $hidden = Feedback::factory()->for($person)->anonymous()->repliable('secret@example.com')->create();
+
+    app(AddComment::class)->execute($hidden, 'Thank you.', staffMember());
+    Notification::assertNotSentTo($person, FeedbackReplied::class);
+    Notification::assertSentOnDemandTimes(FeedbackReplied::class, 1);
+
+    app(AddComment::class)->execute($named, 'Thank you.', staffMember());
+    Notification::assertSentTo($person, FeedbackReplied::class);
+});
+
+it('reports what went wrong and shows the person none of it', function (string $resource, string $page, string $action, array $data): void {
+    Exceptions::fake();
+    usePanel(panelWith($resource));
+    $this->actingAs($user = staffMember('ViewAny:Feedback', 'View:Feedback', 'Respond:Feedback'));
+    $feedback = Feedback::factory()->for($user)->repliable()->create();
+    $fail = fn (): never => throw new LogicException('table feedback_entries is locked');
+    Feedback::creating($fail);
+    FeedbackComment::creating($fail);
+
+    livewire($page, ['record' => $feedback->getRouteKey()])->callAction($action, $data);
+
+    Exceptions::assertReported(LogicException::class);
+    Toast::assertNotified(
+        Toast::make()->title('Something went wrong')->body('Please try again, and contact support if the problem continues.')->danger()->persistent(),
+    );
+    expect($feedback->comments()->count())->toBe(0)->and($feedback->refresh()->status)->toBe(Status::Open);
+})->with([
+    'staff reply' => [FeedbackResource::class, ViewFeedback::class, 'reply', ['body' => 'Hello.']],
+    'staff resolve' => [FeedbackResource::class, ViewFeedback::class, 'resolve', ['comment' => 'Done.']],
+    'own reply' => [MyFeedbackResource::class, ViewMyFeedback::class, 'reply', ['body' => 'Hello.']],
+    'new feedback' => [MyFeedbackResource::class, ListMyFeedback::class, GiveFeedback::class, ['title' => 'A title', 'message' => 'A message that is long enough.', 'is_anonymous' => 0]],
+]);
+
+it('opens "My feedback" in the browser, and each item only for the person who gave it', function (): void {
+    $feedback = Feedback::factory()->for($owner = staffMember())->create(['title' => 'Cold food']);
+    $address = MyFeedbackResource::getUrl('view', ['record' => $feedback], panel: 'home');
+
+    $this->actingAs($owner)->get('/my-feedback')->assertOk()->assertSee('My feedback')->assertSee('Cold food');
+    $this->get($address)->assertOk()->assertSee('Cold food');
+    $this->actingAs(staffMember('ViewAny:Feedback', 'View:Feedback'))->get($address)->assertNotFound();
+});
+
+it('opens the inbox in the browser only for staff', function (): void {
+    $this->get('/staff/feedback')->assertForbidden();
+    $this->actingAs(staffMember('ViewAny:Feedback', 'View:Feedback'))->get('/staff/feedback')->assertOk()->assertSee('Feedback inbox');
+});
+
+it('alerts only the people who may answer', function (): void {
+    $responder = staffMember('Respond:Feedback');
+    $reader = staffMember('ViewAny:Feedback');
+
+    app(SubmitFeedback::class)->execute(['title' => 'Cold food', 'message' => 'The food was cold.']);
+
+    Notification::assertSentTo($responder, StaffAlert::class);
+    Notification::assertNotSentTo($reader, StaffAlert::class);
+});
+
+it('says what a person did wrong in its own words', function (Throwable $refusal): void {
+    Exceptions::fake();
+
+    ErrorToast::error($refusal);
+
+    Toast::assertNotified(Toast::make()->title('Something went wrong')->body('Not today.')->danger()->persistent());
+    Exceptions::assertNothingReported();
+})->with([
+    'a rule' => fn (): Throwable => new RuntimeException('Not today.'),
+    'no permission' => fn (): Throwable => new AuthorizationException('Not today.'),
+]);
+
+it('moves a conversation up when its status changes', function (): void {
+    $this->travelTo('2026-01-01 08:00');
+    $feedback = Feedback::factory()->repliable()->create();
+    $feedback->touchActivity();
+
+    $this->travelTo('2026-01-02 08:00');
+    app(ChangeStatus::class)->resolve($feedback, 'Done.', staffMember());
+    expect($feedback->refresh()->last_activity_at?->toDateString())->toBe('2026-01-02');
+
+    $this->travelTo('2026-01-03 08:00');
+    app(ChangeStatus::class)->reopen($feedback);
+    expect($feedback->refresh()->last_activity_at?->toDateString())->toBe('2026-01-03');
+});
+
+it('narrows the inbox to what needs attention', function (): void {
+    $this->actingAs(staffMember('ViewAny:Feedback'));
+    $open = Feedback::factory()->create();
+    $resolved = Feedback::factory()->create(['status' => Status::Resolved]);
+
+    livewire(ListFeedback::class)
+        ->filterTable('needs_attention')
+        ->assertCanSeeTableRecords([$open])
+        ->assertCanNotSeeTableRecords([$resolved]);
 });

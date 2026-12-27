@@ -7,6 +7,7 @@ namespace Atendwa\Feedback\Notifications;
 use Atendwa\Feedback\Filament\FeedbackPlugin;
 use Atendwa\Feedback\Filament\Resources\FeedbackResource;
 use Atendwa\Feedback\Models\Feedback;
+use Atendwa\Feedback\Support\PlainText;
 use Atendwa\Feedback\Support\Tenant;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -38,9 +39,9 @@ class TeamAlert extends Notification implements ShouldQueue
 
         $message = (new MailMessage)
             ->subject($this->headline)
-            ->greeting($this->headline)
-            ->line($this->feedback->category !== null ? __('feedback::feedback.mail.topic', ['topic' => $this->feedback->category]) : __('feedback::feedback.mail.no_topic'))
-            ->line('"' . Str::limit($this->feedback->message, 300) . '"')
+            ->markdown('notifications::email', ['greeting' => PlainText::forMail($this->headline)])
+            ->line($this->feedback->category !== null ? PlainText::forMail(__('feedback::feedback.mail.topic', ['topic' => $this->feedback->category])) : __('feedback::feedback.mail.no_topic'))
+            ->line(PlainText::forMail('"' . Str::limit($this->feedback->message, 300) . '"'))
             ->line($this->feedback->wants_replies ? __('feedback::feedback.mail.wants_replies') : __('feedback::feedback.mail.opted_out'));
 
         return blank($panel) ? $message : $message->action(

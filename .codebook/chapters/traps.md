@@ -37,6 +37,15 @@ The plugin's settings belong to one panel, but Filament asks a resource for its 
 The team's alert is sent from the public form or a queue worker, where the current panel is the default one, and that one may have no inbox. So
 `FeedbackPlugin.inboxPanel` looks for a panel that has it. Do the same for every link into a panel from outside.
 
+## A mail reads Markdown
+
+```codebook
+show: src/Support/PlainText.php#PlainText.forMail
+```
+
+Laravel turns `[text](address)` in a mail into a link, and a panel notification shows HTML. A visitor writes the title and the message, so every line that holds
+them goes through `PlainText`. Do the same for each new mail, or anyone can send your staff a link in your name.
+
 ## Published copies grow old
 
 An application that published the views keeps its copy. A corrected view does not reach it. Say so in the changelog when a view changes.

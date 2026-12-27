@@ -83,7 +83,7 @@
         },
         "policy": {
             "cooldown": {
-                "period": "48 hours",
+                "period": "24 hours",
                 "ignore": [
                     "atendwa/*"
                 ]

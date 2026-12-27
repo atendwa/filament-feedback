@@ -11,7 +11,6 @@ use Atendwa\Feedback\Tests\Fixtures\User;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\RateLimiter;
 use function Pest\Livewire\livewire;
 use Spatie\Permission\Models\Permission;
 
@@ -102,18 +101,21 @@ it('creates no link and opens nothing when the guest wants no replies', function
     Notification::assertNotSentTo(new AnonymousNotifiable, FeedbackReceived::class);
 });
 
-it('validates the form, ignores bots and limits how much one address can send', function (): void {
+it('asks for a subject and a message', function (): void {
     livewire(SubmitForm::class)
         ->call('submit')
         ->assertHasErrors(['title', 'message']);
+});
 
+it('thanks a bot and saves nothing', function (): void {
     livewire(SubmitForm::class)
         ->set('title', 'Buy now')->set('message', 'Cheap pills are on sale today.')->set('website', 'http://spam')
         ->call('submit')->assertSet('submitted', value: true);
 
     expect(Feedback::query()->count())->toBe(0);
+});
 
-    RateLimiter::clear('feedback:127.0.0.1');
+it('refuses the first message over the limit for one address', function (): void {
     config(['feedback.public_limit' => 1]);
 
     $form = fn () => livewire(SubmitForm::class)->set('title', 'Again')->set('message', 'Another message to send.')->call('submit');
@@ -145,3 +147,44 @@ it('shows a signed-in person feedback under their name unless they stay anonymou
         ->and($hidden->user_id)->toBe($user->getKey())
         ->and($hidden->toArray())->not->toHaveKeys(['user_id', 'contact_email']);
 });
+
+it('gives an empty form for the next feedback', function (): void {
+    livewire(SubmitForm::class)
+        ->set('title', 'Slow queue')->set('message', 'The lunch queue is far too slow.')
+        ->call('submit')->assertSet('submitted', value: true)
+        ->call('again')->assertSet('submitted', value: false)->assertSet('title', '')->assertSet('reference', '');
+});
+
+it('stops a conversation that sends too many replies, and leaves the others alone', function (): void {
+    Notification::fake();
+    [$busy, $quiet] = Feedback::factory()->repliable()->count(2)->create()->all();
+    $reply = fn (Feedback $feedback) => livewire(Thread::class, ['feedback' => $feedback])->set('body', 'Any update?')->call('reply');
+
+    foreach (range(1, 20) as $ignored) {
+        $reply($busy)->assertHasNoErrors();
+    }
+
+    $reply($busy)->assertHasErrors('body');
+    $reply($quiet)->assertHasNoErrors();
+
+    expect($busy->comments()->count())->toBe(20)->and($quiet->comments()->count())->toBe(1);
+});
+
+it('keeps an address only when replies are wanted, and the account address only for a named person', function (array $fields, ?string $address): void {
+    Notification::fake();
+    $this->actingAs(User::factory()->create(['email' => 'account@example.com']));
+    $form = livewire(SubmitForm::class)->set('title', 'Slow queue')->set('message', 'The lunch queue is far too slow.');
+
+    foreach ($fields as $name => $value) {
+        $form->set($name, $value);
+    }
+
+    $form->call('submit')->assertHasNoErrors();
+
+    expect(Feedback::query()->sole()->contact_email)->toBe($address);
+})->with([
+    'named' => [['wants_replies' => true], 'account@example.com'],
+    'named, with another address' => [['wants_replies' => true, 'contact_email' => 'other@example.com'], 'other@example.com'],
+    'anonymous' => [['wants_replies' => true, 'is_anonymous' => '1'], null],
+    'no replies' => [['contact_email' => 'other@example.com'], null],
+]);
