@@ -6,6 +6,7 @@ namespace Atendwa\Feedback\Notifications;
 
 use Atendwa\Feedback\Models\Feedback;
 use Atendwa\Feedback\Models\FeedbackComment;
+use Atendwa\Feedback\Support\PlainText;
 use Filament\Notifications\Notification as FilamentNotification;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -38,8 +39,8 @@ class FeedbackReplied extends Notification implements ShouldQueue
     {
         return (new MailMessage)
             ->subject(__('feedback::feedback.mail.' . $this->kind() . '_subject', ['reference' => $this->feedback->reference()]))
-            ->greeting(__('feedback::feedback.mail.' . $this->kind() . '_greeting', ['title' => $this->feedback->title]))
-            ->line(Str::limit($this->comment->body, 300))
+            ->markdown('notifications::email', ['greeting' => PlainText::forMail(__('feedback::feedback.mail.' . $this->kind() . '_greeting', ['title' => $this->feedback->title]))])
+            ->line(PlainText::forMail(Str::limit($this->comment->body, 300)))
             ->action(__('feedback::feedback.mail.read_and_reply'), $this->feedback->threadUrl());
     }
 
@@ -50,7 +51,7 @@ class FeedbackReplied extends Notification implements ShouldQueue
     {
         return FilamentNotification::make()
             ->title(__('feedback::feedback.mail.' . $this->kind() . '_notice', ['reference' => $this->feedback->reference()]))
-            ->body(Str::limit($this->comment->body, 120))
+            ->body(PlainText::escape(Str::limit($this->comment->body, 120)))
             ->getDatabaseMessage();
     }
 

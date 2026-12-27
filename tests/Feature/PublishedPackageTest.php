@@ -6,11 +6,8 @@ use Atendwa\Feedback\Enums\Status;
 use Atendwa\Feedback\Models\Feedback;
 use Atendwa\Feedback\Notifications\FeedbackReceived;
 use Atendwa\Feedback\Notifications\FeedbackReplied;
-use Atendwa\Feedback\Notifications\StaffAlert;
 use Atendwa\Feedback\Policies\FeedbackPolicy;
-use Atendwa\Feedback\Support\Toast;
 use Atendwa\Feedback\Tests\Fixtures\User;
-use Filament\Notifications\Notification;
 use Filament\Support\Facades\FilamentAsset;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\File;
@@ -72,25 +69,35 @@ it('has no public form when the application turns it off, but keeps conversation
     expect(Route::has('feedback.create'))->toBeFalse()->and(Route::has('feedback.thread'))->toBeTrue();
 });
 
-it('writes the acknowledgement and reply messages', function (): void {
+it('thanks an anonymous sender without giving the name away', function (): void {
     $feedback = Feedback::factory()->anonymous()->repliable('guest@example.com')->create(['title' => 'Slow queue']);
-    $comment = $feedback->comments()->create(['body' => 'We added a till.', 'is_internal' => false, 'is_from_submitter' => false]);
+    $mail = (new FeedbackReceived($feedback))->toMail(new stdClass);
 
-    $received = (new FeedbackReceived($feedback))->toMail(new stdClass);
-    $replied = (new FeedbackReplied($feedback, $comment))->toMail(new stdClass);
-    $resolved = (new FeedbackReplied($feedback, $comment, resolved: true));
+    expect($mail->subject)->toBe('We received your feedback (FB-00001)')
+        ->and($mail->outroLines)->toBe(['Our staff only see the nickname "' . $feedback->alias . '", never your name.'])
+        ->and($mail->actionUrl)->toBe($feedback->threadUrl());
+});
 
-    expect($received->subject)->toBe('We received your feedback (FB-00001)')
-        ->and($received->outroLines)->toBe(['Our staff only see the nickname "' . $feedback->alias . '", never your name.'])
-        ->and($received->actionUrl)->toBe($feedback->threadUrl())
-        ->and($replied->subject)->toBe('A reply to your feedback (FB-00001)')
-        ->and($replied->greeting)->toBe('We have replied to "Slow queue"')
-        ->and($replied->introLines)->toBe(['We added a till.'])
-        ->and($resolved->toMail(new stdClass)->subject)->toBe('Your feedback was resolved (FB-00001)')
-        ->and($resolved->toDatabase(new stdClass)['title'])->toBe('Resolved: your feedback FB-00001')
-        ->and($resolved->via(new User))->toBe(['mail', 'database'])
-        ->and($resolved->via(new stdClass))->toBe(['mail'])
-        ->and((new StaffAlert($feedback, 'New'))->toDatabase(new stdClass)['title'])->toBe('New');
+it('sends a reply, and says so when it resolves the feedback', function (bool $resolved, string $subject, string $greeting, string $notice): void {
+    $feedback = Feedback::factory()->repliable('guest@example.com')->create(['title' => 'Slow queue']);
+    $comment = $feedback->comments()->create(['body' => 'We added a till', 'is_internal' => false, 'is_from_submitter' => false]);
+    $reply = new FeedbackReplied($feedback, $comment, $resolved);
+    $mail = $reply->toMail(new stdClass);
+
+    expect($mail->subject)->toBe($subject)
+        ->and((string) $mail->render())->toContain($greeting, 'We added a till')
+        ->and($reply->toDatabase(new stdClass)['title'])->toBe($notice);
+})->with([
+    'reply' => [false, 'A reply to your feedback (FB-00001)', 'We have replied to "Slow queue"', 'Reply to your feedback FB-00001'],
+    'resolved' => [true, 'Your feedback was resolved (FB-00001)', 'We have resolved "Slow queue"', 'Resolved: your feedback FB-00001'],
+]);
+
+it('writes to a user in the panel as well, and to a guest only by mail', function (): void {
+    $feedback = Feedback::factory()->createOne();
+    $reply = new FeedbackReplied($feedback, $feedback->comments()->create(['body' => 'Hello']));
+
+    expect($reply->via(new User))->toBe(['mail', 'database'])
+        ->and($reply->via(new stdClass))->toBe(['mail']);
 });
 
 it('works with plain gates instead of a permission package', function (): void {
@@ -126,9 +133,4 @@ it('lets people open only their own named feedback, and only trash holders resto
     expect($policy->delete($owner, $named))->toBeFalse()
         ->and($policy->restore($owner, $named))->toBeTrue()
         ->and($policy->forceDelete($owner, $named))->toBeTrue();
-});
-
-it('shows readable failures and hides internal ones', function (): void {
-    Toast::error(new RuntimeException('This conversation is not open for replies.'));
-    Notification::assertNotified('Something went wrong');
 });

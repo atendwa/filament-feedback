@@ -12,13 +12,13 @@ it('asks for the permission of the same name', function (string $method, string 
     expect($policy->{$method}(staffMember(), $feedback))->toBeFalse()
         ->and($policy->{$method}(staffMember("{$permission}:Feedback"), $feedback))->toBeTrue();
 })->with([
-    ['view', 'View'],
-    ['viewAny', 'ViewAny'],
-    ['respond', 'Respond'],
-    ['delete', 'Delete'],
-    ['deleteAny', 'DeleteAny'],
-    ['restoreAny', 'RestoreAny'],
-    ['forceDeleteAny', 'ForceDeleteAny'],
+    'view' => ['view', 'View'],
+    'view any' => ['viewAny', 'ViewAny'],
+    'respond' => ['respond', 'Respond'],
+    'delete' => ['delete', 'Delete'],
+    'delete any' => ['deleteAny', 'DeleteAny'],
+    'restore any' => ['restoreAny', 'RestoreAny'],
+    'force delete any' => ['forceDeleteAny', 'ForceDeleteAny'],
 ]);
 
 it('restores and erases only what was deleted, and deletes only what was not', function (): void {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Atendwa\Feedback\Notifications;
 
 use Atendwa\Feedback\Models\Feedback;
+use Atendwa\Feedback\Support\PlainText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -37,7 +38,7 @@ class FeedbackReceived extends Notification implements ShouldQueue
         return (new MailMessage)
             ->subject(__('feedback::feedback.mail.received_subject', ['reference' => $this->feedback->reference()]))
             ->greeting(__('feedback::feedback.mail.received_greeting'))
-            ->line('"' . $this->feedback->title . '"')
+            ->line(PlainText::forMail('"' . $this->feedback->title . '"'))
             ->line(__('feedback::feedback.mail.received_link'))
             ->action(__('feedback::feedback.mail.received_open'), $this->feedback->threadUrl())
             ->line($this->feedback->is_anonymous

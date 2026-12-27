@@ -11,7 +11,6 @@ use Atendwa\Feedback\Tests\Fixtures\User;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\RateLimiter;
 use function Pest\Livewire\livewire;
 use Spatie\Permission\Models\Permission;
 
@@ -102,18 +101,21 @@ it('creates no link and opens nothing when the guest wants no replies', function
     Notification::assertNotSentTo(new AnonymousNotifiable, FeedbackReceived::class);
 });
 
-it('validates the form, ignores bots and limits how much one address can send', function (): void {
+it('asks for a subject and a message', function (): void {
     livewire(SubmitForm::class)
         ->call('submit')
         ->assertHasErrors(['title', 'message']);
+});
 
+it('thanks a bot and saves nothing', function (): void {
     livewire(SubmitForm::class)
         ->set('title', 'Buy now')->set('message', 'Cheap pills are on sale today.')->set('website', 'http://spam')
         ->call('submit')->assertSet('submitted', value: true);
 
     expect(Feedback::query()->count())->toBe(0);
+});
 
-    RateLimiter::clear('feedback:127.0.0.1');
+it('refuses the first message over the limit for one address', function (): void {
     config(['feedback.public_limit' => 1]);
 
     $form = fn () => livewire(SubmitForm::class)->set('title', 'Again')->set('message', 'Another message to send.')->call('submit');
