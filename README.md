@@ -10,6 +10,8 @@
 
 Collects feedback from the people who use your application, and lets staff answer it from a Filament panel.
 
+<img class="filament-hidden" src="https://raw.githubusercontent.com/atendwa/filament-feedback/develop/art/cover.jpg" alt="Feedback for Filament">
+
 - **A public form** for anyone, signed in or not. People can stay anonymous behind a nickname and still get replies through
   a private, signed link.
 - **A staff inbox** to reply, add internal notes, resolve and reopen.
